@@ -202,8 +202,8 @@ namespace BlogSite.Infrastructure.Data.Repositories
                     AuthorName = $"{user.FirstName} {user.LastName}",
                     AuthorEmail = user.Email,
 
-                    //TotalPosts = _applicationDbContext.BlogPosts
-                    //    .Count(c => c.BlogSiteId == blog.Id && c.Status == Status.Inactive),
+                    TotalPosts = _applicationDbContext.BlogPosts
+                        .Count(c => c.BlogsiteId == blog.Id && c.Status == Status.Inactive),
 
                     TotalCategories = _applicationDbContext.Categories
                         .Count(c => c.BlogsiteId == blog.Id && c.Status == Status.Inactive),
