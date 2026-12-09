@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors; tests = **42 passed, 0 failed** (41 original + P-18 paging regression); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 18 · PARTIAL 1 · NOT DONE 8 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 19 · PARTIAL 1 · NOT DONE 7 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -32,7 +32,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-17 | Pass cancellation token to remaining queries | 10 min | ✅ DONE |
 | P-18 | Add `HasMore` paging regression test | 15 min | ✅ DONE |
 | P-19 | Fix comment validation message | 5 min | ✅ DONE |
-| P-20 | Fix `" Reader"` role string | 5 min | ⬜ NOT DONE |
+| P-20 | Fix `" Reader"` role string | 5 min | ✅ DONE |
 | P-21 | Fix `IBlogPostRepository` signature warnings | 15 min | ⬜ NOT DONE |
 | P-22 | Record warning baseline (no mass suppression) | 10 min | ◐ PARTIAL |
 | P-23 | Create integration test project + fixture | 20 min | ⬜ NOT DONE |
@@ -139,10 +139,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Aligned validation copy with the rule.
 - **Verify:** build + tests green (42/42).
 
-### P-20 — Fix `" Reader"` role string — ⬜ NOT DONE
-- **Evidence:** `BlogController.cs:19` still `Authorize(Roles =" Reader")`.
-- [ ] Remove the leading space.
-- **Verify:** line compiles clean; role flow works.
+### P-20 — Fix `" Reader"` role string — ✅ DONE
+- **Evidence:** `BlogController.cs:19` now uses `Authorize(Roles = "Reader")` with no leading space; action-level role attributes are unchanged.
+- [x] Corrected the role name and formatting.
+- **Verify:** build + tests green (42/42). Role flow will be exercised by P-24.
 
 ### P-21 — Fix `IBlogPostRepository` signature warnings — ⬜ NOT DONE
 - **Evidence:** `IBlogPostRepository.cs:50` still `Task<PublicBlogPostDto>` (implementation is nullable); line 52 still hides `GetByIdAsync` (CS0108/CS8613 warnings present).

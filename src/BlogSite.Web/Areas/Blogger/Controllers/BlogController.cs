@@ -16,7 +16,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BlogSite.Web.Areas.Blogger.Controllers
 {
-    [Area("Blogger"), Authorize(Roles =" Reader")]
+    [Area("Blogger"), Authorize(Roles = "Reader")]
     public class BlogController(UserManager<ApplicationUser> userManager,
         IServerTime serverTime,
         ILogger<BlogController> logger,
