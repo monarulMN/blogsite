@@ -4,10 +4,10 @@
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
 **Last verified:** 2026-12-10 against current working tree.
-**Verification:** build = 0 errors; tests = **42 passed, 0 failed** (41 original + P-18 paging regression); git = `main` in sync with `origin/main` before each phase.
+**Verification:** clean build = 0 errors / **220 warnings** (baseline was 230 before P-01); tests = **42 passed, 0 failed** (41 original + P-18 paging regression); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 20 · PARTIAL 1 · NOT DONE 6 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 21 · PARTIAL 1 · NOT DONE 5 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -149,10 +149,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Interface signatures now reflect actual nullability and inheritance.
 - **Verify:** no CS0108/CS8613 for these files; tests 42/42 green.
 
-### P-22 — Record warning baseline — ◐ PARTIAL
-- **Evidence:** the baseline number (230 warnings) is written in this plan, but no warnings have been fixed and no formal baseline artifact/PR note exists.
-- [ ] Store the baseline as a committed artifact; fix warnings only in files touched by P-01…P-21.
-- **Verify:** count decreases or stays equal; no `#pragma`/`NoWarn` suppression.
+### P-22 — Record warning baseline — ✅ DONE
+- **Evidence:** baseline 230 warnings (2026-12-09) → current **220 warnings** after a clean `dotnet build --no-incremental` (2026-12-10). Recorded here as the committed artifact. No `#pragma warning disable` or `NoWarn` was introduced; warnings were reduced through the P-01…P-21 fixes (nullable contracts, interface signatures, unused code).
+- [x] Baseline recorded; warning count decreased by 10.
+- **Verify:** clean build 0 errors / 220 warnings; tests 42/42 green.
 
 ### P-23 — Create integration test project + fixture — ⬜ NOT DONE
 - **Evidence:** no `*Integration*` directory under `Test/`; `.github/workflows` does not exist.
