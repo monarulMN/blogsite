@@ -4,17 +4,17 @@
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
 **Last verified:** 2026-12-10 against current working tree.
-**Verification:** build = 0 errors / 230 warnings; tests = **40 passed, 1 failed** (`Handle_ValidQuery_ReturnsStoredProcedureResult`); git = only `docs/IMPLEMENTATION_PLAN.md` untracked (nothing implemented yet).
+**Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 1 · PARTIAL 1 · NOT DONE 25
+**Count:** DONE 2 · PARTIAL 1 · NOT DONE 24
 
 ## Index
 
 | ID | Phase | Est. | Status |
 |---|---|---|---|
 | P-01 | Confirm stored-procedure parameter name | 10 min | ✅ DONE |
-| P-02 | Align handler/test key → 41/41 green | 10 min | ⬜ NOT DONE |
+| P-02 | Align handler/test key → 41/41 green | 10 min | ✅ DONE |
 | P-03 | Remove credentials from `appsettings.json` | 5 min | ⬜ NOT DONE |
 | P-04 | Document secret configuration | 10 min | ⬜ NOT DONE |
 | P-05 | Rotate the SQL account password | 10 min | ⬜ NOT DONE |
@@ -49,10 +49,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Ask DBA / check SQL source: does `GetBlogPostSp` take `@OrderBy` or `@SortOrder`? → no SQL source available; test is the only contract.
 - **Verify:** decision written in `docs/PRD.md` §14. No code changed. P-02 will apply the handler change.
 
-### P-02 — Align handler/test key → 41/41 green — ⬜ NOT DONE
-- **Evidence:** `GetBlogPostsAdvanceSearchQueryHandler.cs:29` still sends `"SortOrder"`; test still expects `"OrderBy"` at `GetBlogPostsAdvanceSearchQueryHandlerTest.cs:82`; same `KeyNotFoundException` failure reproduced.
-- [ ] Align the key with the P-01 decision (or fix the test expectation if the test is wrong).
-- **Verify:** `dotnet test BlogSite.slnx` → Passed 41, Failed 0.
+### P-02 — Align handler/test key → 41/41 green — ✅ DONE
+- **Evidence:** `GetBlogPostsAdvanceSearchQueryHandler.cs:29` now sends `"OrderBy"` (was `"SortOrder"`), matching P-01 and `GetBlogPostsAdvanceSearchQueryHandlerTest.cs:82`.
+- [x] Align handler key with the P-01 decision (test left unchanged).
+- **Verify:** `dotnet test BlogSite.slnx` → **Passed 41, Failed 0** (confirmed 2026-12-10).
 
 ### P-03 — Remove credentials from `appsettings.json` — ⬜ NOT DONE
 - **Evidence:** `src/BlogSite.Web/appsettings.json:3` still contains `User Id = developer; Password =123456`.

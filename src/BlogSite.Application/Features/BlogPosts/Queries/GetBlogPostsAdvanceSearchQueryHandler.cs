@@ -26,7 +26,7 @@ namespace BlogSite.Application.Features.BlogPosts.Queries
                 {
                     {"PageIndex", query.PageIndex },
                     {"PageSize", query.PageSize },
-                    {"SortOrder", query.SortOrder },
+                    {"OrderBy", query.SortOrder },
                     {"Title", string.IsNullOrWhiteSpace(query.Title) ? null : query.Title},
                     {"DateFrom", query.DateFrom },
                     {"DateTo", query.DateTo }
