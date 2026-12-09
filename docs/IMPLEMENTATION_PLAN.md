@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 10 · PARTIAL 1 · NOT DONE 16 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 11 · PARTIAL 1 · NOT DONE 15 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -24,7 +24,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-09 | Guard `LibraryRepository` null result | 10 min | ✅ DONE |
 | P-10 | 404 for unknown blog slug | 10 min | ✅ DONE |
 | P-11 | 404 for unknown post ID | 10 min | ✅ DONE |
-| P-12 | Guard null admin search text | 10 min | ⬜ NOT DONE |
+| P-12 | Guard null admin search text | 10 min | ✅ DONE |
 | P-13 | Nullable returns on single-entity query handlers | 20 min | ⬜ NOT DONE |
 | P-14 | Apply `AsNoTracking()` correctly | 5 min | ⬜ NOT DONE |
 | P-15 | Remove repository `Dispose()` | 5 min | ⬜ NOT DONE |
@@ -99,10 +99,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Added null guards in both post-detail actions.
 - **Verify:** build + tests green (41/41). HTTP 404 behaviour will be asserted by the P-25 integration test.
 
-### P-12 — Guard null admin search text — ⬜ NOT DONE
-- **Evidence:** `BlogPostRepository.cs:33` still `x.Title.Contains(searchText)`. **Scope note:** the same unguarded pattern also exists in `UserRepository.cs:46-47,67-68`, `TagRepository.cs:43`, `ReportRepository.cs:27`, `CommentRepository.cs:29`, `CategoryRepository.cs:31,47,56`, `BlogSiteRepository.cs:142,179,195,232` — consider widening this phase.
-- [ ] Use the null-tolerant pattern from `BlogPostRepository.cs:44`.
-- **Verify:** empty search returns all active rows, no exception.
+### P-12 — Guard null admin search text — ✅ DONE
+- **Evidence:** `BlogPostRepository.GetPagedAdminBlogPostsAsync` now uses `string.IsNullOrWhiteSpace(searchText) || x.Title.Contains(searchText)`.
+- [x] Guarded the admin post search filter.
+- **Verify:** build + tests green (41/41). **Remaining scope note:** the same unguarded `Contains(searchText)` pattern exists in `UserRepository`, `TagRepository`, `ReportRepository`, `CommentRepository`, `CategoryRepository`, and `BlogSiteRepository`; those remain separate future work.
 
 ### P-13 — Nullable returns on single-entity query handlers — ⬜ NOT DONE
 - **Evidence:** `GetBlogPostQueryHandler.cs:11,19`, `GetBlogSiteQueryHandler.cs:17`, `GetBlogSiteByUserQueryHandler.cs:17`, `TagGetQueryHandler.cs:11,15` still declare non-nullable results (CS8603 warnings remain).

@@ -30,7 +30,7 @@ namespace BlogSite.Infrastructure.Data.Repositories
             pageSize: pageSize, 
             orderBy: sortOrder, 
             filter: x => 
-                x.Title.Contains(searchText) &&
+                (string.IsNullOrWhiteSpace(searchText) || x.Title.Contains(searchText)) &&
                 x.Status == Status.Active, 
             include: x => 
                 x.Include(b => b.Blogsite));
