@@ -4,4 +4,5 @@
   <Project Path="src/BlogSite.Infrastructure/BlogSite.Infrastructure.csproj" Id="208e8ce4-ffa2-4473-93bb-6f9e86c94955" />
   <Project Path="src/BlogSite.Web/BlogSite.Web.csproj" Id="995dc913-ee71-463d-8662-1081a96c5f57" />
   <Project Path="Test/Blog.Application.Tests/Blog.Application.Tests.csproj" Id="b719a921-081a-4552-8fb2-023528b59bfd" />
+  <Project Path="Test/Blog.Integration.Tests/Blog.Integration.Tests.csproj" Id="9f0c2e3a-7b41-4c8d-9e12-6d5a4b3c2e1f" />
 </Solution>

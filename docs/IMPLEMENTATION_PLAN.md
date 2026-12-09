@@ -4,10 +4,10 @@
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
 **Last verified:** 2026-12-10 against current working tree.
-**Verification:** clean build = 0 errors / **220 warnings** (baseline was 230 before P-01); tests = **42 passed, 0 failed** (41 original + P-18 paging regression); git = `main` in sync with `origin/main` before each phase.
+**Verification:** clean build = 0 errors / **220 warnings** (baseline was 230 before P-01); tests = **43 passed, 0 failed** (42 unit + 1 integration smoke); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 21 · PARTIAL 1 · NOT DONE 5 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 22 · PARTIAL 1 · NOT DONE 4 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -35,7 +35,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-20 | Fix `" Reader"` role string | 5 min | ✅ DONE |
 | P-21 | Fix `IBlogPostRepository` signature warnings | 15 min | ✅ DONE |
 | P-22 | Record warning baseline (no mass suppression) | 10 min | ◐ PARTIAL |
-| P-23 | Create integration test project + fixture | 20 min | ⬜ NOT DONE |
+| P-23 | Create integration test project + fixture | 20 min | ✅ DONE |
 | P-24 | Auth + lockout integration tests | 20 min | ⬜ NOT DONE |
 | P-25 | Content/comment/library/message integration tests | 30 min | ⬜ NOT DONE |
 | P-26 | CI workflow for build + test | 20 min | ⬜ NOT DONE |
@@ -154,10 +154,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Baseline recorded; warning count decreased by 10.
 - **Verify:** clean build 0 errors / 220 warnings; tests 42/42 green.
 
-### P-23 — Create integration test project + fixture — ⬜ NOT DONE
-- **Evidence:** no `*Integration*` directory under `Test/`; `.github/workflows` does not exist.
-- [ ] Add `Test/Blog.Integration.Tests` with a WebApplicationFactory-style fixture.
-- **Verify:** placeholder test passes.
+### P-23 — Create integration test project + fixture — ✅ DONE
+- **Evidence:** added `Test/Blog.Integration.Tests` to the solution, with `BlogSiteWebApplicationFactory` (WebApplicationFactory + EF Core InMemory override) and a passing home-page smoke test. `Program` is now a public partial class so the factory can reference it. CI workflow is still P-26.
+- [x] Fixture and placeholder test created.
+- **Verify:** `dotnet test BlogSite.slnx` → 42 unit + 1 integration, all green.
 
 ### P-24 — Auth + lockout integration tests — ⬜ NOT DONE
 - **Evidence:** only handler unit tests exist (41 total, 1 failing).
