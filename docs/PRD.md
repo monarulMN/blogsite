@@ -440,6 +440,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 4. What is the data retention policy for comment/report emails (NFR-10)?
 5. Are Admin and Support intended to have identical permissions, or should Support be read-only for some operations?
 6. What are the agreed numeric targets for adoption and engagement KPIs at R2 planning?
+7. **RESOLVED (2026-12-10, P-01) — `GetBlogPostSp` sort parameter name: `@OrderBy`.** Decision basis: no stored-procedure definition exists in the repository, in any git revision, or in any local SQL Server database (the `Blog` database contains zero procedures); the only executable contract is `Test/Blog.Application.Tests/Features/BlogPosts/Queries/GetBlogPostsAdvanceSearchQueryHandlerTest.cs:82`, which expects the key `OrderBy`. The handler currently sends `SortOrder`, so P-02 will change the handler key to `OrderBy`. This decision is provisional: re-open it if a DBA supplies a conflicting procedure definition. Note that the procedure itself must also be created before advanced search can work at runtime.
 
 ---
 

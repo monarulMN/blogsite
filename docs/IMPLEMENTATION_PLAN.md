@@ -1,0 +1,204 @@
+# Implementation Plan — BlogSite (small phases, status-annotated)
+
+**Rule:** one phase = one tiny change = one commit = green `dotnet test BlogSite.slnx`.
+Never combine two phases in one commit. Each phase is ≤ 30 minutes.
+
+**Last verified:** 2026-12-10 against current working tree.
+**Verification:** build = 0 errors / 230 warnings; tests = **40 passed, 1 failed** (`Handle_ValidQuery_ReturnsStoredProcedureResult`); git = only `docs/IMPLEMENTATION_PLAN.md` untracked (nothing implemented yet).
+
+**Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
+**Count:** DONE 1 · PARTIAL 1 · NOT DONE 25
+
+## Index
+
+| ID | Phase | Est. | Status |
+|---|---|---|---|
+| P-01 | Confirm stored-procedure parameter name | 10 min | ✅ DONE |
+| P-02 | Align handler/test key → 41/41 green | 10 min | ⬜ NOT DONE |
+| P-03 | Remove credentials from `appsettings.json` | 5 min | ⬜ NOT DONE |
+| P-04 | Document secret configuration | 10 min | ⬜ NOT DONE |
+| P-05 | Rotate the SQL account password | 10 min | ⬜ NOT DONE |
+| P-06 | Enable login lockout | 5 min | ⬜ NOT DONE |
+| P-07 | Reject caller-supplied user ID in support messages | 15 min | ⬜ NOT DONE |
+| P-08 | Fix library delete command values | 15 min | ⬜ NOT DONE |
+| P-09 | Guard `LibraryRepository` null result | 10 min | ⬜ NOT DONE |
+| P-10 | 404 for unknown blog slug | 10 min | ⬜ NOT DONE |
+| P-11 | 404 for unknown post ID | 10 min | ⬜ NOT DONE |
+| P-12 | Guard null admin search text | 10 min | ⬜ NOT DONE |
+| P-13 | Nullable returns on single-entity query handlers | 20 min | ⬜ NOT DONE |
+| P-14 | Apply `AsNoTracking()` correctly | 5 min | ⬜ NOT DONE |
+| P-15 | Remove repository `Dispose()` | 5 min | ⬜ NOT DONE |
+| P-16 | Replace `ContinueWith` with `await` | 15 min | ⬜ NOT DONE |
+| P-17 | Pass cancellation token to remaining queries | 10 min | ⬜ NOT DONE |
+| P-18 | Add `HasMore` paging regression test | 15 min | ⬜ NOT DONE |
+| P-19 | Fix comment validation message | 5 min | ⬜ NOT DONE |
+| P-20 | Fix `" Reader"` role string | 5 min | ⬜ NOT DONE |
+| P-21 | Fix `IBlogPostRepository` signature warnings | 15 min | ⬜ NOT DONE |
+| P-22 | Record warning baseline (no mass suppression) | 10 min | ◐ PARTIAL |
+| P-23 | Create integration test project + fixture | 20 min | ⬜ NOT DONE |
+| P-24 | Auth + lockout integration tests | 20 min | ⬜ NOT DONE |
+| P-25 | Content/comment/library/message integration tests | 30 min | ⬜ NOT DONE |
+| P-26 | CI workflow for build + test | 20 min | ⬜ NOT DONE |
+| P-27 | Final PRD traceability + DoD check | 10 min | ⬜ NOT DONE |
+
+---
+
+### P-01 — Confirm stored-procedure parameter name — ✅ DONE
+- **Decision:** `@OrderBy`. Recorded in `docs/PRD.md` §14 open question 7 (resolved, provisional).
+- **Evidence:** no stored-procedure definition in the repo, git history, or any local SQL database (`Blog` has 0 procedures); `GetBlogPostsAdvanceSearchQueryHandlerTest.cs:82` expects `OrderBy`; handler at `GetBlogPostsAdvanceSearchQueryHandler.cs:29` still sends `SortOrder`.
+- [x] Ask DBA / check SQL source: does `GetBlogPostSp` take `@OrderBy` or `@SortOrder`? → no SQL source available; test is the only contract.
+- **Verify:** decision written in `docs/PRD.md` §14. No code changed. P-02 will apply the handler change.
+
+### P-02 — Align handler/test key → 41/41 green — ⬜ NOT DONE
+- **Evidence:** `GetBlogPostsAdvanceSearchQueryHandler.cs:29` still sends `"SortOrder"`; test still expects `"OrderBy"` at `GetBlogPostsAdvanceSearchQueryHandlerTest.cs:82`; same `KeyNotFoundException` failure reproduced.
+- [ ] Align the key with the P-01 decision (or fix the test expectation if the test is wrong).
+- **Verify:** `dotnet test BlogSite.slnx` → Passed 41, Failed 0.
+
+### P-03 — Remove credentials from `appsettings.json` — ⬜ NOT DONE
+- **Evidence:** `src/BlogSite.Web/appsettings.json:3` still contains `User Id = developer; Password =123456`.
+- [ ] Replace with a placeholder value.
+- **Verify:** `git grep -i "password" -- src/BlogSite.Web/appsettings*.json` returns nothing sensitive.
+
+### P-04 — Document secret configuration — ⬜ NOT DONE
+- **Evidence:** `README.md` still contains only `# blogsite`.
+- [ ] Add a "Local setup" section with the `dotnet user-secrets set` command.
+- **Verify:** app starts with the secret, without editing tracked files.
+
+### P-05 — Rotate the SQL account password — ⬜ NOT DONE
+- **Evidence:** no evidence of rotation available in the repository; P-03 confirms credentials still present.
+- [ ] Change the `developer` SQL login password; update secret store only.
+- **Verify:** old credentials fail, new credentials work.
+
+### P-06 — Enable login lockout — ⬜ NOT DONE
+- **Evidence:** `AccountController.cs:152` still `lockoutOnFailure: false`.
+- [ ] Change to `true`.
+- **Verify:** 5 failed logins lock the account; tests green.
+
+### P-07 — Reject caller-supplied user ID in support messages — ⬜ NOT DONE
+- **Evidence:** `SupportController.cs:55` still `GetUserMessages(Guid userId)` and passes `query.UserId = userId`.
+- [ ] Derive the ID from `GetUserAsync(User)` or verify it matches the caller.
+- **Verify:** another user's ID cannot read their messages.
+
+### P-08 — Fix library delete command values — ⬜ NOT DONE
+- **Evidence:** `LibraryController.cs:91` still `_mapper.Map<DeleteLibraryCommand>(user)`; `blogpostId` unused.
+- [ ] Build the command from the signed-in user ID + `blogpostId`.
+- **Verify:** delete removes exactly that `(user, post)` row.
+
+### P-09 — Guard `LibraryRepository` null result — ⬜ NOT DONE
+- **Evidence:** `DeleteLibraryCommandHandler.cs:21-24` still calls `RemoveAsync(library, …)` and returns `library.Id` without a null check.
+- [ ] Missing row → no-op/404.
+- **Verify:** deleting an unsaved post does not throw.
+
+### P-10 — 404 for unknown blog slug — ⬜ NOT DONE
+- **Evidence:** `HomeController.cs` has no `if (blogSite is null)` guard (only `BlogSiteRepository.cs:28,64` have null checks).
+- [ ] Add the guard after `GetBlogSiteBySlugQuery`.
+- **Verify:** `/blog/does-not-exist` → 404.
+
+### P-11 — 404 for unknown post ID — ⬜ NOT DONE
+- **Evidence:** `HomeController.cs:76,225` still dereference a possibly-null `blogPost`.
+- [ ] Add `if (blogPost is null) return NotFound();` in both actions.
+- **Verify:** unknown post ID → 404.
+
+### P-12 — Guard null admin search text — ⬜ NOT DONE
+- **Evidence:** `BlogPostRepository.cs:33` still `x.Title.Contains(searchText)`. **Scope note:** the same unguarded pattern also exists in `UserRepository.cs:46-47,67-68`, `TagRepository.cs:43`, `ReportRepository.cs:27`, `CommentRepository.cs:29`, `CategoryRepository.cs:31,47,56`, `BlogSiteRepository.cs:142,179,195,232` — consider widening this phase.
+- [ ] Use the null-tolerant pattern from `BlogPostRepository.cs:44`.
+- **Verify:** empty search returns all active rows, no exception.
+
+### P-13 — Nullable returns on single-entity query handlers — ⬜ NOT DONE
+- **Evidence:** `GetBlogPostQueryHandler.cs:11,19`, `GetBlogSiteQueryHandler.cs:17`, `GetBlogSiteByUserQueryHandler.cs:17`, `TagGetQueryHandler.cs:11,15` still declare non-nullable results (CS8603 warnings remain).
+- [ ] Make return types nullable or return explicit not-found results; update callers.
+- **Verify:** those CS8603 warnings gone; tests green.
+
+### P-14 — Apply `AsNoTracking()` correctly — ⬜ NOT DONE
+- **Evidence:** `Repository.cs:501,518` still `if (disableTracking) query.AsNoTracking();` (result discarded).
+- [ ] Assign `query = query.AsNoTracking();`.
+- **Verify:** no-tracking actually applied in a test.
+
+### P-15 — Remove repository `Dispose()` — ⬜ NOT DONE
+- **Evidence:** `Repository.cs:526` still declares `public void Dispose()` and the class still implements `IDisposable`.
+- [ ] Remove it; let DI own the `DbContext`.
+- **Verify:** two repositories in one request still work.
+
+### P-16 — Replace `ContinueWith` with `await` — ⬜ NOT DONE
+- **Evidence:** `BlogPostRepository.cs:93,125` still `.ContinueWith(t => … t.Result …)`.
+- [ ] Compute `data`/`hasMore` inline after `await ToListAsync(...)`.
+- **Verify:** no `.Result` / `ContinueWith` in that file.
+
+### P-17 — Pass cancellation token to remaining queries — ⬜ NOT DONE
+- **Evidence:** `BlogPostRepository.cs:92,124,171,216,260` still call `ToListAsync()` with no token (and line 298 `FirstOrDefaultAsync()`).
+- [ ] Pass `cancellationToken` to every async query.
+- **Verify:** no token-less async query in that file.
+
+### P-18 — Add `HasMore` paging regression test — ⬜ NOT DONE
+- **Evidence:** no such test exists in `Test/Blog.Application.Tests`.
+- [ ] 3 rows, `pageSize = 2` → 2 items and `HasMore = true`.
+- **Verify:** all tests green.
+
+### P-19 — Fix comment validation message — ⬜ NOT DONE
+- **Evidence:** `AddCommentModel.cs:19` still says "at least 5 characters" while `MinimumLength = 2`.
+- [ ] Align the message with the rule.
+- **Verify:** validation copy matches.
+
+### P-20 — Fix `" Reader"` role string — ⬜ NOT DONE
+- **Evidence:** `BlogController.cs:19` still `Authorize(Roles =" Reader")`.
+- [ ] Remove the leading space.
+- **Verify:** line compiles clean; role flow works.
+
+### P-21 — Fix `IBlogPostRepository` signature warnings — ⬜ NOT DONE
+- **Evidence:** `IBlogPostRepository.cs:50` still `Task<PublicBlogPostDto>` (implementation is nullable); line 52 still hides `GetByIdAsync` (CS0108/CS8613 warnings present).
+- [ ] Use `new` or remove the duplicate; make return types nullable.
+- **Verify:** CS0108/CS8613 for these files gone.
+
+### P-22 — Record warning baseline — ◐ PARTIAL
+- **Evidence:** the baseline number (230 warnings) is written in this plan, but no warnings have been fixed and no formal baseline artifact/PR note exists.
+- [ ] Store the baseline as a committed artifact; fix warnings only in files touched by P-01…P-21.
+- **Verify:** count decreases or stays equal; no `#pragma`/`NoWarn` suppression.
+
+### P-23 — Create integration test project + fixture — ⬜ NOT DONE
+- **Evidence:** no `*Integration*` directory under `Test/`; `.github/workflows` does not exist.
+- [ ] Add `Test/Blog.Integration.Tests` with a WebApplicationFactory-style fixture.
+- **Verify:** placeholder test passes.
+
+### P-24 — Auth + lockout integration tests — ⬜ NOT DONE
+- **Evidence:** only handler unit tests exist (41 total, 1 failing).
+- [ ] Register → Reader role; login; 5 failures → lockout.
+- **Verify:** all pass.
+
+### P-25 — Content/comment/library/message integration tests — ⬜ NOT DONE
+- **Evidence:** no integration tests exist.
+- [ ] Blog creation → Blogger role; publish → public visibility; comment/approve; library add/delete; cross-user message denial.
+- **Verify:** all pass.
+
+### P-26 — CI workflow for build + test — ⬜ NOT DONE
+- **Evidence:** `.github/workflows` does not exist.
+- [ ] Add `ci.yml` running `dotnet build` + `dotnet test` on push/PR.
+- **Verify:** pipeline green on a test PR.
+
+### P-27 — Final PRD traceability + DoD check — ⬜ NOT DONE
+- **Evidence:** `docs/PRD.md` unchanged since commit `60b2348`; this plan is not yet committed.
+- [ ] Update PRD statuses/traceability; confirm every phase has a commit and passing tests.
+- **Verify:** PRD §2.4 Definition of Done satisfied.
+
+---
+
+## Commit message format
+
+```
+fix(<scope>): <short imperative summary>
+
+<one-line why + what changed>
+
+Refs: FR-XXX-00 / RSK-NN
+```
+
+## Per-phase gate
+
+```
+dotnet build BlogSite.slnx --nologo   # 0 errors, no new warnings
+dotnet test  BlogSite.slnx --nologo   # all green
+git status --short                    # only this phase's files
+```
+
+## Updating status
+
+When a phase is finished, change its status to ✅ DONE in **both** the index table and the phase heading, add the commit hash to its evidence line, and rerun the verification summary at the top.
