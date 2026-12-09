@@ -10,7 +10,7 @@ using BlogSite.Domain.Contracts;
 
 namespace BlogSite.Infrastructure.Data
 {
-    public abstract class Repository<TAggregateRoot, TKey> : IRepository<TAggregateRoot, TKey>, IDisposable
+    public abstract class Repository<TAggregateRoot, TKey> : IRepository<TAggregateRoot, TKey>
         where TAggregateRoot : class, IAggregateRoot<TKey>
         where TKey : IComparable
     {
@@ -523,10 +523,6 @@ namespace BlogSite.Infrastructure.Data
                 : await query.Select(selector!).FirstOrDefaultAsync(cancellationToken))!;
         }
 
-        public void Dispose()
-        {
-            _dbContext.Dispose();
-        }
     }
 }
 
