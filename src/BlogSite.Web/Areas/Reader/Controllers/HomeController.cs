@@ -53,6 +53,9 @@ namespace BlogSite.Web.Areas.Reader.Controllers
 
             var blogSite = await _mediator.SendQueryAsync<GetBlogSiteBySlugQuery, Blogsite>(query);
 
+            if (blogSite is null)
+                return NotFound();
+
             var categories = await _mediator.SendQueryAsync<GetCategoriesByBlogSiteIdQuery, 
                 IReadOnlyList<CategoryDto>>(new GetCategoriesByBlogSiteIdQuery { BlogSiteId = blogSite.Id });
 

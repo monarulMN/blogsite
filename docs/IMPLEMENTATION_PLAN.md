@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 8 · PARTIAL 1 · NOT DONE 18 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 9 · PARTIAL 1 · NOT DONE 17 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -22,7 +22,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-07 | Reject caller-supplied user ID in support messages | 15 min | ✅ DONE |
 | P-08 | Fix library delete command values | 15 min | ✅ DONE |
 | P-09 | Guard `LibraryRepository` null result | 10 min | ✅ DONE |
-| P-10 | 404 for unknown blog slug | 10 min | ⬜ NOT DONE |
+| P-10 | 404 for unknown blog slug | 10 min | ✅ DONE |
 | P-11 | 404 for unknown post ID | 10 min | ⬜ NOT DONE |
 | P-12 | Guard null admin search text | 10 min | ⬜ NOT DONE |
 | P-13 | Nullable returns on single-entity query handlers | 20 min | ⬜ NOT DONE |
@@ -89,10 +89,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Missing row is now a no-op instead of a null-reference failure.
 - **Verify:** build + tests green (41/41). Missing-row behaviour will be asserted by the P-25 integration test.
 
-### P-10 — 404 for unknown blog slug — ⬜ NOT DONE
-- **Evidence:** `HomeController.cs` has no `if (blogSite is null)` guard (only `BlogSiteRepository.cs:28,64` have null checks).
-- [ ] Add the guard after `GetBlogSiteBySlugQuery`.
-- **Verify:** `/blog/does-not-exist` → 404.
+### P-10 — 404 for unknown blog slug — ✅ DONE
+- **Evidence:** `HomeController.BlogSite` now returns `NotFound()` when `GetBlogSiteBySlugQuery` yields no blog site, before dereferencing `blogSite.Id`.
+- [x] Added the null guard.
+- **Verify:** build + tests green (41/41). HTTP 404 behaviour will be asserted by the P-25 integration test.
 
 ### P-11 — 404 for unknown post ID — ⬜ NOT DONE
 - **Evidence:** `HomeController.cs:76,225` still dereference a possibly-null `blogPost`.
