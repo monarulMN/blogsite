@@ -1,4 +1,4 @@
-﻿using BlogSite.Application.Contracts;
+using BlogSite.Application.Contracts;
 using BlogSite.Application.Features.BlogSites.Commands;
 using BlogSite.Application.Features.BlogSites.Queries;
 using BlogSite.Domain.Entities;
@@ -115,7 +115,8 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
                 ApplicationUser? user = await _userManager.GetUserAsync(User);
 
                 var query = new GetBlogSiteByUserQuery { AuthorId = user.Id };
-                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, Blogsite>(query);
+                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, Blogsite?>(query);
+            if (blogSite is null) return NotFound();
 
                 var model = _mapper.Map<UpdateBlogSiteModel>(blogSite);
 

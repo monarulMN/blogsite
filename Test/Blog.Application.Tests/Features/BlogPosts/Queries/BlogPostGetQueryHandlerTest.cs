@@ -80,9 +80,9 @@ public class GetBlogPostQueryHandlerTest
         this.ShouldSatisfyAllConditions(
             () => result.ShouldNotBeNull(),
             () => result.ShouldBeOfType<BlogPost>(),
-            () => result.Id.ShouldBe(postId),
-            () => result.Title.ShouldBe(expectedPost.Title),
-            () => result.Body.ShouldBe(expectedPost.Body),
+            () => result!.Id.ShouldBe(postId),
+            () => result!.Title.ShouldBe(expectedPost.Title),
+            () => result!.Body.ShouldBe(expectedPost.Body),
             () => _unitOfWorkMock.VerifyAll(),
             () => _blogPostRepositoryMock.VerifyAll()
         );

@@ -1,4 +1,4 @@
-﻿using BlogSite.Application.Contracts;
+using BlogSite.Application.Contracts;
 using BlogSite.Application.Features.Tags.Commands;
 using BlogSite.Application.Features.Tags.Queries;
 using BlogSite.Domain.Entities;
@@ -139,7 +139,7 @@ namespace BlogSite.Web.Areas.Admin.Controllers
             try
             {
                 var query = new TagGetQuery { Id = id };
-                var tag = await _mediator.SendQueryAsync<TagGetQuery, Tag>(query);
+                var tag = await _mediator.SendQueryAsync<TagGetQuery, Tag?>(query);
 
                 if(tag is null)
                 {

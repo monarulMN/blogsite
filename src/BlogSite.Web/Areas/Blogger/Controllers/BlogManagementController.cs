@@ -1,4 +1,4 @@
-﻿using BlogSite.Application.Contracts;
+using BlogSite.Application.Contracts;
 using BlogSite.Application.Features.BlogPosts.Queries;
 using BlogSite.Application.Features.BlogSites.Queries;
 using BlogSite.Application.Features.Categories.Queries;
@@ -34,8 +34,8 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
             var author = await _userManager.GetUserAsync(User);
 
             var blogSiteCommand = new GetBlogSiteByUserQuery { AuthorId = author.Id };
-            var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, 
-                Blogsite>(blogSiteCommand);
+            var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, Blogsite?>(blogSiteCommand);
+            if (blogSite is null) return NotFound();
 
             var categoryCountCommand = new GetCategoryCountByBlogSiteQuery { BlogSiteId = blogSite.Id };
             var categoryCount = await _mediator.SendQueryAsync<GetCategoryCountByBlogSiteQuery, 

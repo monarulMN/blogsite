@@ -79,8 +79,8 @@ public class GetBlogSiteByUserQueryHandlerTest
         this.ShouldSatisfyAllConditions(
             () => result.ShouldNotBeNull(),
             () => result.ShouldBeOfType<Blogsite>(),
-            () => result.Id.ShouldBe(blogSite.Id),
-            () => result.Name.ShouldBe(blogSite.Name),
+            () => result!.Id.ShouldBe(blogSite.Id),
+            () => result!.Name.ShouldBe(blogSite.Name),
             () => _blogSiteRepositoryMock.VerifyAll()
         );
     }

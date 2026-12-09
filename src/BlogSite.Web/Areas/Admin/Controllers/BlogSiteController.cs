@@ -1,4 +1,4 @@
-﻿using BlogSite.Application.Contracts;
+using BlogSite.Application.Contracts;
 using BlogSite.Application.Features.BlogSites.Commands;
 using BlogSite.Application.Features.BlogSites.Queries;
 using BlogSite.Domain.Dtos;
@@ -36,7 +36,8 @@ namespace BlogSite.Web.Areas.Admin.Controllers
         public async Task<IActionResult> Update(Guid id)
         {
             var query = new GetBlogSiteQuery { Id = id };
-            var blogSite = await _mediator.SendQueryAsync<GetBlogSiteQuery, Blogsite>(query);
+            var blogSite = await _mediator.SendQueryAsync<GetBlogSiteQuery, Blogsite?>(query);
+            if (blogSite is null) return NotFound();
             var model = _mapper.Map<UpdateBlogSiteModel>(blogSite);
             return View(model);
         }

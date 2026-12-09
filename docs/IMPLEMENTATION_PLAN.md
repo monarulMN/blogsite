@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 11 · PARTIAL 1 · NOT DONE 15 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 12 · PARTIAL 1 · NOT DONE 14 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -25,7 +25,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-10 | 404 for unknown blog slug | 10 min | ✅ DONE |
 | P-11 | 404 for unknown post ID | 10 min | ✅ DONE |
 | P-12 | Guard null admin search text | 10 min | ✅ DONE |
-| P-13 | Nullable returns on single-entity query handlers | 20 min | ⬜ NOT DONE |
+| P-13 | Nullable returns on single-entity query handlers | 20 min | ✅ DONE |
 | P-14 | Apply `AsNoTracking()` correctly | 5 min | ⬜ NOT DONE |
 | P-15 | Remove repository `Dispose()` | 5 min | ⬜ NOT DONE |
 | P-16 | Replace `ContinueWith` with `await` | 15 min | ⬜ NOT DONE |
@@ -104,10 +104,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Guarded the admin post search filter.
 - **Verify:** build + tests green (41/41). **Remaining scope note:** the same unguarded `Contains(searchText)` pattern exists in `UserRepository`, `TagRepository`, `ReportRepository`, `CommentRepository`, `CategoryRepository`, and `BlogSiteRepository`; those remain separate future work.
 
-### P-13 — Nullable returns on single-entity query handlers — ⬜ NOT DONE
-- **Evidence:** `GetBlogPostQueryHandler.cs:11,19`, `GetBlogSiteQueryHandler.cs:17`, `GetBlogSiteByUserQueryHandler.cs:17`, `TagGetQueryHandler.cs:11,15` still declare non-nullable results (CS8603 warnings remain).
-- [ ] Make return types nullable or return explicit not-found results; update callers.
-- **Verify:** those CS8603 warnings gone; tests green.
+### P-13 — Nullable returns on single-entity query handlers — ✅ DONE
+- **Evidence:** `GetBlogPostQuery`, `GetBlogSiteQuery`, `GetBlogSiteByUserQuery`, `TagGetQuery` and their handlers now use nullable result types; all 14 controller call sites were updated to nullable generics with `NotFound()` guards (the Admin tag action already had its own guard). Two unit tests use `result!` after `ShouldNotBeNull()` to keep nullability clean.
+- [x] Nullable contracts + caller guards applied.
+- **Verify:** CS8603 warnings for these handlers gone; build + tests green (41/41).
 
 ### P-14 — Apply `AsNoTracking()` correctly — ⬜ NOT DONE
 - **Evidence:** `Repository.cs:501,518` still `if (disableTracking) query.AsNoTracking();` (result discarded).

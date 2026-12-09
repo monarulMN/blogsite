@@ -1,4 +1,4 @@
-﻿using BlogSite.Application.Contracts;
+using BlogSite.Application.Contracts;
 using BlogSite.Application.Features.BlogSites.Queries;
 using BlogSite.Application.Features.Categories.Commands;
 using BlogSite.Application.Features.Categories.Queries;
@@ -56,8 +56,8 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
                 var user = await _userManager.GetUserAsync(User);
 
                 var query = new GetBlogSiteByUserQuery { AuthorId = user.Id };
-                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, 
-                    Blogsite>(query);
+                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, Blogsite?>(query);
+            if (blogSite is null) return NotFound();
 
                 var checkQuery = new CategoryExistCheckQuery 
                 { 
@@ -137,8 +137,8 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
             {
                 var user = await _userManager.GetUserAsync(User);
                 var query = new GetBlogSiteByUserQuery { AuthorId = user.Id };
-                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, 
-                    Blogsite>(query);
+                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, Blogsite?>(query);
+            if (blogSite is null) return NotFound();
 
                 var checkQuery = new CategoryExistCheckQuery
                 {
@@ -210,8 +210,8 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
                 var user = await _userManager.GetUserAsync(User);
 
                 var blogSiteQuery = new GetBlogSiteByUserQuery { AuthorId = user.Id };
-                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, 
-                    Blogsite>(blogSiteQuery);
+                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, Blogsite?>(blogSiteQuery);
+            if (blogSite is null) return NotFound();
 
                 var query = _mapper.Map<GetAllCategoriesQuery>(model);
                 query.SearchText = model.Search.Value;
@@ -288,8 +288,8 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
                 var user = await _userManager.GetUserAsync(User);
 
                 var blogSiteQuery = new GetBlogSiteByUserQuery { AuthorId = user.Id };
-                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, 
-                    Blogsite>(blogSiteQuery);
+                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, Blogsite?>(blogSiteQuery);
+            if (blogSite is null) return NotFound();
 
                 var command = new CategorySearchQuery 
                 { 
@@ -329,8 +329,8 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
                 var user = await _userManager.GetUserAsync(User);
 
                 var query = new GetBlogSiteByUserQuery { AuthorId = user.Id };
-                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, 
-                    Blogsite>(query);
+                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, Blogsite?>(query);
+            if (blogSite is null) return NotFound();
 
                 var checkQuery = new CategoryExistCheckQuery 
                 { 

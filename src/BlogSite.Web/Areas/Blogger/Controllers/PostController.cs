@@ -1,4 +1,4 @@
-﻿using BlogSite.Application.Contracts;
+using BlogSite.Application.Contracts;
 using BlogSite.Application.Features.BlogPosts.Commands;
 using BlogSite.Application.Features.BlogPosts.Queries;
 using BlogSite.Application.Features.BlogSites.Queries;
@@ -59,8 +59,8 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
             {
                 var user = await _userManager.GetUserAsync(User);
                 var query = new GetBlogSiteByUserQuery { AuthorId = user.Id };
-                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, 
-                    Blogsite>(query);
+                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, Blogsite?>(query);
+            if (blogSite is null) return NotFound();
 
                 var imageFileName = await model.SaveImageFile(_environment);
                 var command = _mapper.Map<BlogPostAddCommand>(model);
@@ -105,8 +105,8 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
             {
                 var user = await _userManager.GetUserAsync(User);
                 var blogSiteQuery = new GetBlogSiteByUserQuery { AuthorId = user.Id };
-                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, 
-                    Blogsite>(blogSiteQuery);
+                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, Blogsite?>(blogSiteQuery);
+            if (blogSite is null) return NotFound();
 
                 var query = _mapper.Map<GetAllBlogPostsQuery>(model);
                 query.SearchText = model.Search.Value;
@@ -148,7 +148,8 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
         public async Task<IActionResult> Update(Guid Id)
         {
             var query = new GetBlogPostQuery { Id = Id };
-            var post = await _mediator.SendQueryAsync<GetBlogPostQuery, BlogPost>(query);
+            var post = await _mediator.SendQueryAsync<GetBlogPostQuery, BlogPost?>(query);
+            if (post is null) return NotFound();
             var model = _mapper.Map<UpdateBlogPostModel>(post);
 
             model.CategoriesData = post.BlogPostCategories

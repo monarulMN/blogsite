@@ -1,4 +1,4 @@
-﻿using BlogSite.Application.Contracts;
+using BlogSite.Application.Contracts;
 using BlogSite.Application.Features.BlogPosts.Commands;
 using BlogSite.Application.Features.BlogPosts.Queries;
 using BlogSite.Domain.Dtos;
@@ -85,6 +85,7 @@ namespace BlogSite.Web.Areas.Admin.Controllers
             {
                 var query = new GetBlogPostQuery { Id = id };
                 var post = await _mediator.SendQueryAsync<GetBlogPostQuery, BlogPost?>(query);
+            if (post is null) return NotFound();
                 var model = _mapper.Map<UpdateBlogPostModel>(post);
                 model.BlogSiteId = post.BlogsiteId;
 

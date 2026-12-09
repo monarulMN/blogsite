@@ -1,4 +1,4 @@
-﻿using BlogSite.Application.Contracts;
+using BlogSite.Application.Contracts;
 using BlogSite.Domain.Entities;
 using Cortex.Mediator.Queries;
 using System;
@@ -8,11 +8,11 @@ using System.Text;
 namespace BlogSite.Application.Features.BlogSites.Queries
 {
     public class GetBlogSiteQueryHandler(IApplicationUnitOfWork applicationUnitOfWork) 
-        : IQueryHandler<GetBlogSiteQuery, Blogsite>
+        : IQueryHandler<GetBlogSiteQuery, Blogsite?>
     {
         private readonly IApplicationUnitOfWork _applicationUnitOfWork = applicationUnitOfWork;
 
-        public async Task<Blogsite> Handle(GetBlogSiteQuery query, CancellationToken cancellationToken)
+        public async Task<Blogsite?> Handle(GetBlogSiteQuery query, CancellationToken cancellationToken)
         {
             return await _applicationUnitOfWork.BlogSiteRepository.GetByIdAsync(query.Id, cancellationToken);
         }

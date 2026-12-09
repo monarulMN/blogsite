@@ -1,4 +1,4 @@
-﻿using BlogSite.Application.Contracts;
+using BlogSite.Application.Contracts;
 using BlogSite.Application.Features.BlogSites.Queries;
 using BlogSite.Application.Features.Comments.Commands;
 using BlogSite.Application.Features.Comments.Queries;
@@ -44,8 +44,8 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
             {
                 var user = await _userManager.GetUserAsync(User);
                 var blogSiteQuery = new GetBlogSiteByUserQuery { AuthorId = user.Id };
-                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, 
-                    Blogsite>(blogSiteQuery);
+                var blogSite = await _mediator.SendQueryAsync<GetBlogSiteByUserQuery, Blogsite?>(blogSiteQuery);
+            if (blogSite is null) return NotFound();
 
                 var query = _mapper.Map<GetCommentsForBlogSiteManagerQuery>(model);
                 query.SearchText = model.Search.Value;
