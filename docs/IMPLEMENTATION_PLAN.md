@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 14 · PARTIAL 1 · NOT DONE 12 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 15 · PARTIAL 1 · NOT DONE 11 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -28,7 +28,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-13 | Nullable returns on single-entity query handlers | 20 min | ✅ DONE |
 | P-14 | Apply `AsNoTracking()` correctly | 5 min | ✅ DONE |
 | P-15 | Remove repository `Dispose()` | 5 min | ✅ DONE |
-| P-16 | Replace `ContinueWith` with `await` | 15 min | ⬜ NOT DONE |
+| P-16 | Replace `ContinueWith` with `await` | 15 min | ✅ DONE |
 | P-17 | Pass cancellation token to remaining queries | 10 min | ⬜ NOT DONE |
 | P-18 | Add `HasMore` paging regression test | 15 min | ⬜ NOT DONE |
 | P-19 | Fix comment validation message | 5 min | ⬜ NOT DONE |
@@ -119,10 +119,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Removed the method and interface declaration.
 - **Verify:** build + tests green (41/41); shared-context lifetime will be exercised by integration tests.
 
-### P-16 — Replace `ContinueWith` with `await` — ⬜ NOT DONE
-- **Evidence:** `BlogPostRepository.cs:93,125` still `.ContinueWith(t => … t.Result …)`.
-- [ ] Compute `data`/`hasMore` inline after `await ToListAsync(...)`.
-- **Verify:** no `.Result` / `ContinueWith` in that file.
+### P-16 — Replace `ContinueWith` with `await` — ✅ DONE
+- **Evidence:** both public paging methods now `await ToListAsync(cancellationToken)` into `result` and compute `data`/`hasMore` inline; no `ContinueWith` or `.Result` remains in `BlogPostRepository.cs`.
+- [x] Removed the blocking continuations.
+- **Verify:** `git grep ContinueWith|.Result` on that file → no matches; tests 41/41 green.
 
 ### P-17 — Pass cancellation token to remaining queries — ⬜ NOT DONE
 - **Evidence:** `BlogPostRepository.cs:92,124,171,216,260` still call `ToListAsync()` with no token (and line 298 `FirstOrDefaultAsync()`).

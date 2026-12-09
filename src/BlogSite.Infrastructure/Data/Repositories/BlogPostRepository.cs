@@ -70,7 +70,7 @@ namespace BlogSite.Infrastructure.Data.Repositories
         public async Task<(IReadOnlyList<PublicBlogPostDto> Posts, bool HasMore)> GetPublicBlogPostAsync(int pageIndex, 
             int pageSize, CancellationToken cancellationToken)
         {
-            return await _applicationDbContext.BlogPosts
+            var result = await _applicationDbContext.BlogPosts
                 .Where(x =>
                     x.Status == Status.Active &&
                     x.PostStatus == BlogStatus.Publish)
@@ -89,13 +89,11 @@ namespace BlogSite.Infrastructure.Data.Repositories
                         Tags = x.BlogPostTags.Select(pt => pt.Tag).ToList()
                     })
                 .OrderByDescending(x => x.CreatedAt)
-                .ToListAsync()
-                .ContinueWith(t =>
-                {
-                    var data = t.Result.Take(pageSize).ToList();
-                    var hasMore = t.Result.Count > pageSize;
-                    return (data, hasMore);
-                });
+                .ToListAsync(cancellationToken);
+
+            var data = result.Take(pageSize).ToList();
+            var hasMore = result.Count > pageSize;
+            return (data, hasMore);
         }
 
         public async Task<(IReadOnlyList<PublicBlogPostDto> Posts, bool HasMore)> GetPublicPostByBlogSiteAsync(int pageIndex, 
@@ -103,7 +101,7 @@ namespace BlogSite.Infrastructure.Data.Repositories
             Guid blogSiteId, 
             CancellationToken cancellationToken)
         {
-            return await _applicationDbContext.BlogPosts
+            var result = await _applicationDbContext.BlogPosts
                 .Where(x => 
                     x.Status == Status.Active &&
                     x.PostStatus == BlogStatus.Publish &&
@@ -121,13 +119,11 @@ namespace BlogSite.Infrastructure.Data.Repositories
                     CreatedAt = x.CreatedAt,
                     Tags = x.BlogPostTags.Select(pt => pt.Tag).ToList()
                 }).OrderByDescending(x => x.CreatedAt)
-                .ToListAsync()
-                .ContinueWith(t =>
-                {
-                    var data = t.Result.Take(pageSize).ToList();
-                    var hasMore = t.Result.Count > pageSize;
-                    return (data, hasMore);
-                });
+                .ToListAsync(cancellationToken);
+
+            var data = result.Take(pageSize).ToList();
+            var hasMore = result.Count > pageSize;
+            return (data, hasMore);
         }
 
         public async Task<(IReadOnlyList<PublicBlogPostDto> Posts, bool HasMore)> 
