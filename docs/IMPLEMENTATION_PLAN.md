@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 2 · PARTIAL 1 · NOT DONE 24
+**Count:** DONE 3 · PARTIAL 1 · NOT DONE 23
 
 ## Index
 
@@ -15,7 +15,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 |---|---|---|---|
 | P-01 | Confirm stored-procedure parameter name | 10 min | ✅ DONE |
 | P-02 | Align handler/test key → 41/41 green | 10 min | ✅ DONE |
-| P-03 | Remove credentials from `appsettings.json` | 5 min | ⬜ NOT DONE |
+| P-03 | Remove credentials from `appsettings.json` | 5 min | ✅ DONE |
 | P-04 | Document secret configuration | 10 min | ⬜ NOT DONE |
 | P-05 | Rotate the SQL account password | 10 min | ⬜ NOT DONE |
 | P-06 | Enable login lockout | 5 min | ⬜ NOT DONE |
@@ -54,10 +54,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Align handler key with the P-01 decision (test left unchanged).
 - **Verify:** `dotnet test BlogSite.slnx` → **Passed 41, Failed 0** (confirmed 2026-12-10).
 
-### P-03 — Remove credentials from `appsettings.json` — ⬜ NOT DONE
-- **Evidence:** `src/BlogSite.Web/appsettings.json:3` still contains `User Id = developer; Password =123456`.
-- [ ] Replace with a placeholder value.
-- **Verify:** `git grep -i "password" -- src/BlogSite.Web/appsettings*.json` returns nothing sensitive.
+### P-03 — Remove credentials from `appsettings.json` — ✅ DONE
+- **Evidence:** `src/BlogSite.Web/appsettings.json:3` now holds an empty placeholder; `appsettings.Development.json` never contained credentials.
+- [x] Replaced the connection string with a placeholder. P-04 will document how to supply it via user-secrets; P-05 will rotate the old password.
+- **Verify:** `git grep -i "password\|user id" -- src/BlogSite.Web/appsettings*.json` → no matches; tests 41/41 still green.
 
 ### P-04 — Document secret configuration — ⬜ NOT DONE
 - **Evidence:** `README.md` still contains only `# blogsite`.
