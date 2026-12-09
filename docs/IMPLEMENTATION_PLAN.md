@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors; tests = **42 passed, 0 failed** (41 original + P-18 paging regression); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 19 · PARTIAL 1 · NOT DONE 7 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 20 · PARTIAL 1 · NOT DONE 6 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -33,7 +33,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-18 | Add `HasMore` paging regression test | 15 min | ✅ DONE |
 | P-19 | Fix comment validation message | 5 min | ✅ DONE |
 | P-20 | Fix `" Reader"` role string | 5 min | ✅ DONE |
-| P-21 | Fix `IBlogPostRepository` signature warnings | 15 min | ⬜ NOT DONE |
+| P-21 | Fix `IBlogPostRepository` signature warnings | 15 min | ✅ DONE |
 | P-22 | Record warning baseline (no mass suppression) | 10 min | ◐ PARTIAL |
 | P-23 | Create integration test project + fixture | 20 min | ⬜ NOT DONE |
 | P-24 | Auth + lockout integration tests | 20 min | ⬜ NOT DONE |
@@ -144,10 +144,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Corrected the role name and formatting.
 - **Verify:** build + tests green (42/42). Role flow will be exercised by P-24.
 
-### P-21 — Fix `IBlogPostRepository` signature warnings — ⬜ NOT DONE
-- **Evidence:** `IBlogPostRepository.cs:50` still `Task<PublicBlogPostDto>` (implementation is nullable); line 52 still hides `GetByIdAsync` (CS0108/CS8613 warnings present).
-- [ ] Use `new` or remove the duplicate; make return types nullable.
-- **Verify:** CS0108/CS8613 for these files gone.
+### P-21 — Fix `IBlogPostRepository` signature warnings — ✅ DONE
+- **Evidence:** removed the duplicate `GetByIdAsync` (the inherited `IRepository<BlogPost, Guid>` declaration is used) and made `GetPublicBlogPostWithTagAsync` return `Task<PublicBlogPostDto?>`, matching its implementation.
+- [x] Interface signatures now reflect actual nullability and inheritance.
+- **Verify:** no CS0108/CS8613 for these files; tests 42/42 green.
 
 ### P-22 — Record warning baseline — ◐ PARTIAL
 - **Evidence:** the baseline number (230 warnings) is written in this plan, but no warnings have been fixed and no formal baseline artifact/PR note exists.
