@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 15 · PARTIAL 1 · NOT DONE 11 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 16 · PARTIAL 1 · NOT DONE 10 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -29,7 +29,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-14 | Apply `AsNoTracking()` correctly | 5 min | ✅ DONE |
 | P-15 | Remove repository `Dispose()` | 5 min | ✅ DONE |
 | P-16 | Replace `ContinueWith` with `await` | 15 min | ✅ DONE |
-| P-17 | Pass cancellation token to remaining queries | 10 min | ⬜ NOT DONE |
+| P-17 | Pass cancellation token to remaining queries | 10 min | ✅ DONE |
 | P-18 | Add `HasMore` paging regression test | 15 min | ⬜ NOT DONE |
 | P-19 | Fix comment validation message | 5 min | ⬜ NOT DONE |
 | P-20 | Fix `" Reader"` role string | 5 min | ⬜ NOT DONE |
@@ -124,10 +124,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Removed the blocking continuations.
 - **Verify:** `git grep ContinueWith|.Result` on that file → no matches; tests 41/41 green.
 
-### P-17 — Pass cancellation token to remaining queries — ⬜ NOT DONE
-- **Evidence:** `BlogPostRepository.cs:92,124,171,216,260` still call `ToListAsync()` with no token (and line 298 `FirstOrDefaultAsync()`).
-- [ ] Pass `cancellationToken` to every async query.
-- **Verify:** no token-less async query in that file.
+### P-17 — Pass cancellation token to remaining queries — ✅ DONE
+- **Evidence:** all five `ToListAsync` calls plus `FirstOrDefaultAsync` in `BlogPostRepository.cs` now receive `cancellationToken`; `GetPublicBlogPostWithTagAsync` gained an optional token parameter (interface + handler) and the query handler forwards its token.
+- [x] Cancellation flows through every async query in the file.
+- **Verify:** no token-less async query remains; tests 41/41 green.
 
 ### P-18 — Add `HasMore` paging regression test — ⬜ NOT DONE
 - **Evidence:** no such test exists in `Test/Blog.Application.Tests`.

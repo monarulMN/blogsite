@@ -16,7 +16,7 @@ namespace BlogSite.Application.Features.BlogPosts.Queries
             CancellationToken cancellationToken)
         {
             return await _applicationUnitOfWork.BlogPostRepository
-                .GetPublicBlogPostWithTagAsync(query.BlogPostId);
+                .GetPublicBlogPostWithTagAsync(query.BlogPostId, cancellationToken);
         }
     }
 }

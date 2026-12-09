@@ -164,7 +164,7 @@ namespace BlogSite.Infrastructure.Data.Repositories
                             .Select(pt => pt.Tag)
                             .ToList()
                     })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             var hasMore = result.Count > pageSize;
             var data = result.Take(pageSize).ToList();
@@ -209,7 +209,7 @@ namespace BlogSite.Infrastructure.Data.Repositories
                         .Select(pt => pt.Tag)
                         .ToList()
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             var hasMore = result.Count > pageSize;
             var data = result.Take(pageSize).ToList();
@@ -253,7 +253,7 @@ namespace BlogSite.Infrastructure.Data.Repositories
                             .Select(pt => pt.Tag)
                             .ToList()
                     })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             var data = result.Take(pageSize).ToList();
             var hasMore = result.Count > pageSize;
@@ -261,7 +261,8 @@ namespace BlogSite.Infrastructure.Data.Repositories
             return (data, hasMore);
         }
 
-        public async Task<PublicBlogPostDto?> GetPublicBlogPostWithTagAsync(Guid blogPostId)
+        public async Task<PublicBlogPostDto?> GetPublicBlogPostWithTagAsync(Guid blogPostId, 
+            CancellationToken cancellationToken = default)
         {
             return await _applicationDbContext.BlogPosts
                 .AsNoTracking()
@@ -291,7 +292,7 @@ namespace BlogSite.Infrastructure.Data.Repositories
                         .OrderByDescending(c => c.CreateAt)
                         .ToList()
                 })
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
                         
         }
     }

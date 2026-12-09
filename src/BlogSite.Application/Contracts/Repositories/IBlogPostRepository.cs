@@ -47,7 +47,7 @@ namespace BlogSite.Application.Contracts.Repositories
             Guid tagId, 
             CancellationToken cancellationToken);
 
-        Task<PublicBlogPostDto> GetPublicBlogPostWithTagAsync(Guid blogPostId);
+        Task<PublicBlogPostDto> GetPublicBlogPostWithTagAsync(Guid blogPostId, CancellationToken cancellationToken = default);
 
         Task<BlogPost> GetByIdAsync(Guid id, CancellationToken cancellationToken);
     }
