@@ -498,7 +498,7 @@ namespace BlogSite.Infrastructure.Data
             CancellationToken cancellationToken = default) where TResult : class
         {
             var query = _dbSet.AsQueryable();
-            if (disableTracking) query.AsNoTracking();
+            if (disableTracking) query = query.AsNoTracking();
             if (include is not null) query = include(query);
             if (predicate is not null) query = query.Where(predicate);
             return orderBy is not null
@@ -515,7 +515,7 @@ namespace BlogSite.Infrastructure.Data
             CancellationToken cancellationToken = default)
         {
             var query = _dbSet.AsQueryable();
-            if (disableTracking) query.AsNoTracking();
+            if (disableTracking) query = query.AsNoTracking();
             if (include is not null) query = include(query);
             if (predicate is not null) query = query.Where(predicate);
             return (orderBy is not null

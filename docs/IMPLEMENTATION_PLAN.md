@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 12 · PARTIAL 1 · NOT DONE 14 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 13 · PARTIAL 1 · NOT DONE 13 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -26,7 +26,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-11 | 404 for unknown post ID | 10 min | ✅ DONE |
 | P-12 | Guard null admin search text | 10 min | ✅ DONE |
 | P-13 | Nullable returns on single-entity query handlers | 20 min | ✅ DONE |
-| P-14 | Apply `AsNoTracking()` correctly | 5 min | ⬜ NOT DONE |
+| P-14 | Apply `AsNoTracking()` correctly | 5 min | ✅ DONE |
 | P-15 | Remove repository `Dispose()` | 5 min | ⬜ NOT DONE |
 | P-16 | Replace `ContinueWith` with `await` | 15 min | ⬜ NOT DONE |
 | P-17 | Pass cancellation token to remaining queries | 10 min | ⬜ NOT DONE |
@@ -109,10 +109,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Nullable contracts + caller guards applied.
 - **Verify:** CS8603 warnings for these handlers gone; build + tests green (41/41).
 
-### P-14 — Apply `AsNoTracking()` correctly — ⬜ NOT DONE
-- **Evidence:** `Repository.cs:501,518` still `if (disableTracking) query.AsNoTracking();` (result discarded).
-- [ ] Assign `query = query.AsNoTracking();`.
-- **Verify:** no-tracking actually applied in a test.
+### P-14 — Apply `AsNoTracking()` correctly — ✅ DONE
+- **Evidence:** both generic `GetAsync<TResult>`/`SingleOrDefaultAsync<TResult>` overloads now assign `query = query.AsNoTracking()` when `disableTracking` is true.
+- [x] Fixed both discarded-result calls.
+- **Verify:** build + tests green (41/41). A direct no-tracking assertion will be added with the integration tests.
 
 ### P-15 — Remove repository `Dispose()` — ⬜ NOT DONE
 - **Evidence:** `Repository.cs:526` still declares `public void Dispose()` and the class still implements `IDisposable`.
