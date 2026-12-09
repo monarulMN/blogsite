@@ -52,11 +52,15 @@ namespace BlogSite.Web.Areas.Reader.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> GetUserMessages(Guid userId)
+        public async Task<IActionResult> GetUserMessages()
         {
             try
             {
-                var query = new GetUserMessagesQuery { UserId = userId };
+                ApplicationUser? user = await _userManager.GetUserAsync(User);
+                if (user is null)
+                    return Unauthorized();
+
+                var query = new GetUserMessagesQuery { UserId = user.Id };
                 var result = await _mediator.SendQueryAsync<GetUserMessagesQuery, 
                     IList<Message>>(query);
 

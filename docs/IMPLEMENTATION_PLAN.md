@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 5 · PARTIAL 1 · NOT DONE 21 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 6 · PARTIAL 1 · NOT DONE 20 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -19,7 +19,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-04 | Document secret configuration | 10 min | ✅ DONE |
 | P-05 | Rotate the SQL account password | 10 min | ⬜ NOT DONE |
 | P-06 | Enable login lockout | 5 min | ✅ DONE |
-| P-07 | Reject caller-supplied user ID in support messages | 15 min | ⬜ NOT DONE |
+| P-07 | Reject caller-supplied user ID in support messages | 15 min | ✅ DONE |
 | P-08 | Fix library delete command values | 15 min | ⬜ NOT DONE |
 | P-09 | Guard `LibraryRepository` null result | 10 min | ⬜ NOT DONE |
 | P-10 | 404 for unknown blog slug | 10 min | ⬜ NOT DONE |
@@ -74,10 +74,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Enabled lockout on failed sign-in.
 - **Verify:** full build + tests green (41/41). End-to-end lockout behaviour will be covered by P-24 integration tests.
 
-### P-07 — Reject caller-supplied user ID in support messages — ⬜ NOT DONE
-- **Evidence:** `SupportController.cs:55` still `GetUserMessages(Guid userId)` and passes `query.UserId = userId`.
-- [ ] Derive the ID from `GetUserAsync(User)` or verify it matches the caller.
-- **Verify:** another user's ID cannot read their messages.
+### P-07 — Reject caller-supplied user ID in support messages — ✅ DONE
+- **Evidence:** `SupportController.cs:55` now takes no `userId` argument; it derives the ID from `GetUserAsync(User)` and returns 401 if unauthenticated. The Admin/Support `MessageController.GetUserMessagesAsync(Guid userId)` is intentionally unchanged (staff view). Existing chat.js still posts `userId`, which the binder now ignores.
+- [x] Removed the caller-supplied ID from the Reader endpoint.
+- **Verify:** build + tests green (41/41). Cross-user denial will be asserted by the P-25 integration test.
 
 ### P-08 — Fix library delete command values — ⬜ NOT DONE
 - **Evidence:** `LibraryController.cs:91` still `_mapper.Map<DeleteLibraryCommand>(user)`; `blogpostId` unused.
