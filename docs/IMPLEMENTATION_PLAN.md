@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 6 · PARTIAL 1 · NOT DONE 20 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 7 · PARTIAL 1 · NOT DONE 19 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -20,7 +20,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-05 | Rotate the SQL account password | 10 min | ⬜ NOT DONE |
 | P-06 | Enable login lockout | 5 min | ✅ DONE |
 | P-07 | Reject caller-supplied user ID in support messages | 15 min | ✅ DONE |
-| P-08 | Fix library delete command values | 15 min | ⬜ NOT DONE |
+| P-08 | Fix library delete command values | 15 min | ✅ DONE |
 | P-09 | Guard `LibraryRepository` null result | 10 min | ⬜ NOT DONE |
 | P-10 | 404 for unknown blog slug | 10 min | ⬜ NOT DONE |
 | P-11 | 404 for unknown post ID | 10 min | ⬜ NOT DONE |
@@ -79,10 +79,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Removed the caller-supplied ID from the Reader endpoint.
 - **Verify:** build + tests green (41/41). Cross-user denial will be asserted by the P-25 integration test.
 
-### P-08 — Fix library delete command values — ⬜ NOT DONE
-- **Evidence:** `LibraryController.cs:91` still `_mapper.Map<DeleteLibraryCommand>(user)`; `blogpostId` unused.
-- [ ] Build the command from the signed-in user ID + `blogpostId`.
-- **Verify:** delete removes exactly that `(user, post)` row.
+### P-08 — Fix library delete command values — ✅ DONE
+- **Evidence:** `LibraryController.Delete` now constructs `DeleteLibraryCommand` with `ApplicationUserId = user.Id` and `BlogPostId = blogpostId`, and returns 401 when unauthenticated. The view posts `blogPostId` (case-insensitive binding) and `IMapper` is still used by the other actions in this controller.
+- [x] Removed the incorrect `_mapper.Map<DeleteLibraryCommand>(user)` call.
+- **Verify:** build + tests green (41/41). Correct-row deletion and missing-row handling will be asserted in P-09/P-25.
 
 ### P-09 — Guard `LibraryRepository` null result — ⬜ NOT DONE
 - **Evidence:** `DeleteLibraryCommandHandler.cs:21-24` still calls `RemoveAsync(library, …)` and returns `library.Id` without a null check.

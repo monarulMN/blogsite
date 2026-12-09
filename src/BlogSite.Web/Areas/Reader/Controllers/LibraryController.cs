@@ -88,7 +88,14 @@ namespace BlogSite.Web.Areas.Reader.Controllers
             try
             {
                 var user = await _userManager.GetUserAsync(User);
-                var command = _mapper.Map<DeleteLibraryCommand>(user);
+                if (user is null)
+                    return Unauthorized();
+
+                var command = new DeleteLibraryCommand
+                {
+                    ApplicationUserId = user.Id,
+                    BlogPostId = blogpostId
+                };
 
                 await _mediator.SendCommandAsync<DeleteLibraryCommand, Guid>(command);
                 return Ok();
