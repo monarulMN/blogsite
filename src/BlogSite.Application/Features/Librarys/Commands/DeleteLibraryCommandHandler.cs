@@ -18,6 +18,9 @@ namespace BlogSite.Application.Features.Librarys.Commands
                     command.ApplicationUserId, 
                     command.BlogPostId, cancellationToken);
 
+            if (library is null)
+                return Guid.Empty;
+
             await _applicationUnitOfWork.LibraryRepository.RemoveAsync(library, cancellationToken);
             await _applicationUnitOfWork.SaveAsync(cancellationToken);
 
