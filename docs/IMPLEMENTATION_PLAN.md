@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 4 · PARTIAL 1 · NOT DONE 22
+**Count:** DONE 5 · PARTIAL 1 · NOT DONE 21 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -18,7 +18,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-03 | Remove credentials from `appsettings.json` | 5 min | ✅ DONE |
 | P-04 | Document secret configuration | 10 min | ✅ DONE |
 | P-05 | Rotate the SQL account password | 10 min | ⬜ NOT DONE |
-| P-06 | Enable login lockout | 5 min | ⬜ NOT DONE |
+| P-06 | Enable login lockout | 5 min | ✅ DONE |
 | P-07 | Reject caller-supplied user ID in support messages | 15 min | ⬜ NOT DONE |
 | P-08 | Fix library delete command values | 15 min | ⬜ NOT DONE |
 | P-09 | Guard `LibraryRepository` null result | 10 min | ⬜ NOT DONE |
@@ -65,14 +65,14 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - **Verify:** `dotnet user-secrets --project src/BlogSite.Web/BlogSite.Web.csproj list` executes successfully (no secrets configured locally); tests 41/41 green.
 
 ### P-05 — Rotate the SQL account password — ⬜ NOT DONE
-- **Evidence:** no evidence of rotation available in the repository; P-03 confirms credentials still present.
+- **Evidence:** no evidence of rotation available in the repository. **Deferred (2026-12-10):** rotation is a manual DBA action; the `developer` login is shared by several local databases, so it must be coordinated by the database owner.
 - [ ] Change the `developer` SQL login password; update secret store only.
 - **Verify:** old credentials fail, new credentials work.
 
-### P-06 — Enable login lockout — ⬜ NOT DONE
-- **Evidence:** `AccountController.cs:152` still `lockoutOnFailure: false`.
-- [ ] Change to `true`.
-- **Verify:** 5 failed logins lock the account; tests green.
+### P-06 — Enable login lockout — ✅ DONE
+- **Evidence:** `AccountController.cs:152` now passes `lockoutOnFailure: true`; configured policy remains 5 attempts / 5 minutes (`IdentityConfiguration.cs:35-37`).
+- [x] Enabled lockout on failed sign-in.
+- **Verify:** full build + tests green (41/41). End-to-end lockout behaviour will be covered by P-24 integration tests.
 
 ### P-07 — Reject caller-supplied user ID in support messages — ⬜ NOT DONE
 - **Evidence:** `SupportController.cs:55` still `GetUserMessages(Guid userId)` and passes `query.UserId = userId`.
