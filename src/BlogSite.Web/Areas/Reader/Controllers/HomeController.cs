@@ -76,7 +76,14 @@ namespace BlogSite.Web.Areas.Reader.Controllers
             var blogSiteQuery = new GetBlogSiteBySlugQuery { Slug = slug };
             var blogSite = await _mediator.SendQueryAsync<GetBlogSiteBySlugQuery, Blogsite>(blogSiteQuery);
             var blogPostQuery = new GetPublicBlogPostGetWithTagQuery { BlogPostId = postId };
+            if (blogSite is null)
+                return NotFound();
+
             var blogPost = await _mediator.SendQueryAsync<GetPublicBlogPostGetWithTagQuery, PublicBlogPostDto>(blogPostQuery);
+
+            if (blogPost is null)
+                return NotFound();
+
             var model = _mapper.Map<BlogSitePostViewModel>(blogSite);
             model.Post = _mapper.Map<PostViewModel>(blogPost);
             model.Post.Tags = blogPost.Tags
@@ -224,6 +231,9 @@ namespace BlogSite.Web.Areas.Reader.Controllers
             var blogPostQuery = new GetPublicBlogPostGetWithTagQuery { BlogPostId = postId };
             var blogPost = await _mediator.SendQueryAsync<GetPublicBlogPostGetWithTagQuery, 
                 PublicBlogPostDto?>(blogPostQuery);
+
+            if (blogPost is null)
+                return NotFound();
 
             var model = _mapper.Map<BlogSitePostViewModel>(blogPost);
             model.Slug = blogPost.AuthorSlag;

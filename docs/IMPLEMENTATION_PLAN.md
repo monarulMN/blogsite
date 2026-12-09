@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 9 · PARTIAL 1 · NOT DONE 17 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 10 · PARTIAL 1 · NOT DONE 16 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -23,7 +23,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-08 | Fix library delete command values | 15 min | ✅ DONE |
 | P-09 | Guard `LibraryRepository` null result | 10 min | ✅ DONE |
 | P-10 | 404 for unknown blog slug | 10 min | ✅ DONE |
-| P-11 | 404 for unknown post ID | 10 min | ⬜ NOT DONE |
+| P-11 | 404 for unknown post ID | 10 min | ✅ DONE |
 | P-12 | Guard null admin search text | 10 min | ⬜ NOT DONE |
 | P-13 | Nullable returns on single-entity query handlers | 20 min | ⬜ NOT DONE |
 | P-14 | Apply `AsNoTracking()` correctly | 5 min | ⬜ NOT DONE |
@@ -94,10 +94,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Added the null guard.
 - **Verify:** build + tests green (41/41). HTTP 404 behaviour will be asserted by the P-25 integration test.
 
-### P-11 — 404 for unknown post ID — ⬜ NOT DONE
-- **Evidence:** `HomeController.cs:76,225` still dereference a possibly-null `blogPost`.
-- [ ] Add `if (blogPost is null) return NotFound();` in both actions.
-- **Verify:** unknown post ID → 404.
+### P-11 — 404 for unknown post ID — ✅ DONE
+- **Evidence:** `HomeController.BlogSitePostView` and `HomeController.PostView` now return `NotFound()` for a missing post (and the former also for a missing blog site) before any dereference.
+- [x] Added null guards in both post-detail actions.
+- **Verify:** build + tests green (41/41). HTTP 404 behaviour will be asserted by the P-25 integration test.
 
 ### P-12 — Guard null admin search text — ⬜ NOT DONE
 - **Evidence:** `BlogPostRepository.cs:33` still `x.Title.Contains(searchText)`. **Scope note:** the same unguarded pattern also exists in `UserRepository.cs:46-47,67-68`, `TagRepository.cs:43`, `ReportRepository.cs:27`, `CommentRepository.cs:29`, `CategoryRepository.cs:31,47,56`, `BlogSiteRepository.cs:142,179,195,232` — consider widening this phase.
