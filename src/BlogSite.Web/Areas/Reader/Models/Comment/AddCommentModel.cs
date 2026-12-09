@@ -16,7 +16,7 @@ namespace BlogSite.Web.Areas.Reader.Models.Comment
 
         [Required(ErrorMessage = "Comment text is required")]
         [StringLength(2000, MinimumLength = 2, 
-            ErrorMessage = "Comment must be at least 5 characters")]
+            ErrorMessage = "Comment must be at least 2 characters")]
         public string Text { get; set; } = null!;
 
         [Required]

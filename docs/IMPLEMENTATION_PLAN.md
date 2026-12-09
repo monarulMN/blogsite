@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** build = 0 errors; tests = **42 passed, 0 failed** (41 original + P-18 paging regression); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 17 · PARTIAL 1 · NOT DONE 9 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 18 · PARTIAL 1 · NOT DONE 8 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -31,7 +31,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-16 | Replace `ContinueWith` with `await` | 15 min | ✅ DONE |
 | P-17 | Pass cancellation token to remaining queries | 10 min | ✅ DONE |
 | P-18 | Add `HasMore` paging regression test | 15 min | ✅ DONE |
-| P-19 | Fix comment validation message | 5 min | ⬜ NOT DONE |
+| P-19 | Fix comment validation message | 5 min | ✅ DONE |
 | P-20 | Fix `" Reader"` role string | 5 min | ⬜ NOT DONE |
 | P-21 | Fix `IBlogPostRepository` signature warnings | 15 min | ⬜ NOT DONE |
 | P-22 | Record warning baseline (no mass suppression) | 10 min | ◐ PARTIAL |
@@ -134,10 +134,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Regression test added and passing.
 - **Verify:** `dotnet test BlogSite.slnx` → 42 passed, 0 failed.
 
-### P-19 — Fix comment validation message — ⬜ NOT DONE
-- **Evidence:** `AddCommentModel.cs:19` still says "at least 5 characters" while `MinimumLength = 2`.
-- [ ] Align the message with the rule.
-- **Verify:** validation copy matches.
+### P-19 — Fix comment validation message — ✅ DONE
+- **Evidence:** `AddCommentModel.cs:19` now says "at least 2 characters", matching `MinimumLength = 2`.
+- [x] Aligned validation copy with the rule.
+- **Verify:** build + tests green (42/42).
 
 ### P-20 — Fix `" Reader"` role string — ⬜ NOT DONE
 - **Evidence:** `BlogController.cs:19` still `Authorize(Roles =" Reader")`.
