@@ -4,10 +4,10 @@
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
 **Last verified:** 2026-12-10 against current working tree.
-**Verification:** build = 0 errors / 230 warnings (unchanged); tests = **41 passed, 0 failed** (P-02 fixed the last failure); git = `main` in sync with `origin/main` before P-02 changes.
+**Verification:** build = 0 errors; tests = **42 passed, 0 failed** (41 original + P-18 paging regression); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 16 · PARTIAL 1 · NOT DONE 10 (P-05 deferred: needs manual DBA action)
+**Count:** DONE 17 · PARTIAL 1 · NOT DONE 9 (P-05 deferred: needs manual DBA action)
 
 ## Index
 
@@ -30,7 +30,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-15 | Remove repository `Dispose()` | 5 min | ✅ DONE |
 | P-16 | Replace `ContinueWith` with `await` | 15 min | ✅ DONE |
 | P-17 | Pass cancellation token to remaining queries | 10 min | ✅ DONE |
-| P-18 | Add `HasMore` paging regression test | 15 min | ⬜ NOT DONE |
+| P-18 | Add `HasMore` paging regression test | 15 min | ✅ DONE |
 | P-19 | Fix comment validation message | 5 min | ⬜ NOT DONE |
 | P-20 | Fix `" Reader"` role string | 5 min | ⬜ NOT DONE |
 | P-21 | Fix `IBlogPostRepository` signature warnings | 15 min | ⬜ NOT DONE |
@@ -129,10 +129,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Cancellation flows through every async query in the file.
 - **Verify:** no token-less async query remains; tests 41/41 green.
 
-### P-18 — Add `HasMore` paging regression test — ⬜ NOT DONE
-- **Evidence:** no such test exists in `Test/Blog.Application.Tests`.
-- [ ] 3 rows, `pageSize = 2` → 2 items and `HasMore = true`.
-- **Verify:** all tests green.
+### P-18 — Add `HasMore` paging regression test — ✅ DONE
+- **Evidence:** added `BlogPostPagingTest` using EF Core InMemory, 3 published posts: page 1 with `pageSize = 2` returns 2 posts + `HasMore = true`; page 2 returns 1 post + `HasMore = false`. Test project now references Infrastructure and the cached InMemory provider.
+- [x] Regression test added and passing.
+- **Verify:** `dotnet test BlogSite.slnx` → 42 passed, 0 failed.
 
 ### P-19 — Fix comment validation message — ⬜ NOT DONE
 - **Evidence:** `AddCommentModel.cs:19` still says "at least 5 characters" while `MinimumLength = 2`.
