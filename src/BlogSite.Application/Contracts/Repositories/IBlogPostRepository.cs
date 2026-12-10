@@ -42,11 +42,13 @@ namespace BlogSite.Application.Contracts.Repositories
                 Guid tagId, 
                 CancellationToken cancellationToken);
 
-        Task<(IReadOnlyList<PublicBlogPostDto> data, bool HasMore)> GetPublicBlogPostsByTagAsync(int pageIndex, 
+        Task<(IReadOnlyList<PublicBlogPostDto> data, bool HasMore)> 
+            GetPublicBlogPostsByTagAsync(int pageIndex, 
             int pageSize, 
             Guid tagId, 
             CancellationToken cancellationToken);
 
-        Task<PublicBlogPostDto?> GetPublicBlogPostWithTagAsync(Guid blogPostId, CancellationToken cancellationToken = default);
+        Task<PublicBlogPostDto?> GetPublicBlogPostWithTagAsync(Guid blogPostId, 
+            CancellationToken cancellationToken = default);
     }
 }
