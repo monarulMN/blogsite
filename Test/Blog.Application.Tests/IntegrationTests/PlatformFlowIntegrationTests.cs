@@ -2,6 +2,7 @@ using BlogSite.Application.Contracts;
 using BlogSite.Application.Features.BlogPosts.Commands;
 using BlogSite.Application.Features.BlogPosts.Queries;
 using BlogSite.Application.Features.BlogSites.Commands;
+using BlogSite.Application.Features.Categories.Commands;
 using BlogSite.Application.Features.Comments.Commands;
 using BlogSite.Application.Features.Librarys.Commands;
 using BlogSite.Application.Features.Librarys.Queries;
@@ -184,6 +185,55 @@ public class PlatformFlowIntegrationTests
         var messages = ok.Value.ShouldBeAssignableTo<IList<Message>>();
         messages!.Count.ShouldBe(1);
         messages[0].Text.ShouldBe("from A");
+    }
+
+    [Test]
+    public async Task CategoryAdd_PersistsTheBlogSiteForeignKey()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var mediator = services.GetRequiredService<IMediator>();
+        var blog = await CreateBlog(services);
+
+        var category = await mediator.SendCommandAsync<CategoryAddCommand, Category>(new CategoryAddCommand
+        {
+            Name = "Category " + Guid.NewGuid().ToString("N"),
+            BlogSiteId = blog.Id,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        });
+
+        category.BlogsiteId.ShouldBe(blog.Id);
+        var stored = await services.GetRequiredService<IApplicationUnitOfWork>()
+            .CategoryRepository.GetByIdAsync(category.Id, CancellationToken.None);
+        stored.ShouldNotBeNull();
+        stored!.BlogsiteId.ShouldBe(blog.Id);
+    }
+
+    [Test]
+    public async Task AddComment_PersistsTheBlogSiteForeignKey()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var mediator = services.GetRequiredService<IMediator>();
+        var blog = await CreateBlog(services);
+        var post = await mediator.SendCommandAsync<BlogPostAddCommand, BlogPost>(NewPost(blog.Id, BlogStatus.Publish));
+
+        var comment = await mediator.SendCommandAsync<AddCommentCommand, Comment>(new AddCommentCommand
+        {
+            Name = "Visitor",
+            Email = "visitor@example.com",
+            Text = "FK check",
+            BlogPostId = post.Id,
+            BlogSiteId = blog.Id,
+            CreateAt = DateTime.UtcNow
+        });
+
+        comment.BlogsiteId.ShouldBe(blog.Id);
+        var stored = await services.GetRequiredService<IApplicationUnitOfWork>()
+            .CommentRepository.GetByIdAsync(comment.Id, CancellationToken.None);
+        stored.ShouldNotBeNull();
+        stored!.BlogsiteId.ShouldBe(blog.Id);
     }
 
     private static BlogPostAddCommand NewPost(Guid blogSiteId, BlogStatus status) => new()

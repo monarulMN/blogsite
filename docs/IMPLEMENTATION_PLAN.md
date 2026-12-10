@@ -4,7 +4,7 @@
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
 **Last verified:** 2026-12-10 against current working tree.
-**Verification:** clean build = 0 errors / **214 warnings** (baseline was 230 before P-01); tests = **49 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 7 integration); git = `main` in sync with `origin/main` before each phase.
+**Verification:** clean build = 0 errors / **214 warnings** (baseline was 230 before P-01); tests = **51 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 9 integration); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
 **Count (final):** DONE 27 · PARTIAL 0 · NOT DONE 0 — all phases complete.
@@ -67,7 +67,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 ### P-05 — Rotate the SQL account password — ✅ DONE
 - **Evidence (2026-12-10):** rotated the local `developer` SQL login using the `sysadmin` Windows account (the login could not alter itself); verified the old password fails and the new one succeeds via `sqlcmd -b`. The new connection string is stored only in `dotnet user-secrets` under `ConnectionStrings:DefaultConnection`; nothing sensitive was committed.
 - [x] Password rotated and local secret updated. Any other local applications using the old `developer` password will need the new secret.
-- **Verify:** old credentials fail, new credentials work; test suite unaffected (49 passing).
+- **Verify:** old credentials fail, new credentials work; test suite unaffected (51 passing).
 
 ### P-06 — Enable login lockout — ✅ DONE
 - **Evidence:** `AccountController.cs:152` now passes `lockoutOnFailure: true`; configured policy remains 5 attempts / 5 minutes (`IdentityConfiguration.cs:35-37`).
@@ -157,22 +157,22 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 ### P-23 — Create integration test fixture — ✅ DONE
 - **Evidence:** `BlogSiteWebApplicationFactory` (WebApplicationFactory + EF Core InMemory override) lives in the matching web project at `src/BlogSite.Web/BlogSiteWebApplicationFactory.cs`; integration tests live in `Test/Blog.Application.Tests/IntegrationTests/`. No separate integration test project is used. `Program` remains a public partial class so the factory can reference it.
 - [x] Fixture and smoke test created in the matching projects.
-- **Verify:** `dotnet test BlogSite.slnx` → 49 tests in one project, all green.
+- **Verify:** `dotnet test BlogSite.slnx` → 51 tests in one project, all green.
 
 ### P-24 — Auth + lockout integration tests — ✅ DONE
 - **Evidence:** added `AuthIntegrationTests` with two HTTP-level tests: registration assigns the `Reader` role, and five failed logins lock the account (verifying P-06). Fixture now seeds roles via `EnsureDatabase()`.
 - [x] Registration/role and lockout flows covered.
-- **Verify:** `dotnet test BlogSite.slnx` → 49 tests in one project, all green.
+- **Verify:** `dotnet test BlogSite.slnx` → 51 tests in one project, all green.
 
 ### P-25 — Content/comment/library/message integration tests — ✅ DONE
 - **Evidence:** added `PlatformFlowIntegrationTests` covering blog creation + Blogger promotion + published/draft visibility, comment approval, library add/list/delete (including the no-op second delete), and the Reader support endpoint returning only the authenticated user's conversation. The tests exposed two real bugs, both fixed: `BlogPostAddCommandHandler` did not copy `BlogSiteId` into `BlogsiteId`, and `ApplicationUnitOfWork` eagerly called a relational-only API when constructing `SqlUtility` (now lazy).
 - [x] All five flows covered.
-- **Verify:** `dotnet test BlogSite.slnx` → 49 tests in one project, all green.
+- **Verify:** `dotnet test BlogSite.slnx` → 51 tests in one project, all green.
 
 ### P-26 — CI workflow for build + test — ✅ DONE
 - **Evidence:** added `.github/workflows/ci.yml` running restore, build and test on pushes to `main` and on all pull requests using .NET 10 on `windows-latest`.
 - [x] CI workflow added.
-- **Verify:** local equivalent (restore + build + test) is green with 49 passing tests. GitHub Actions run will be verified on the next PR/push by the repository owner.
+- **Verify:** local equivalent (restore + build + test) is green with 51 passing tests. GitHub Actions run will be verified on the next PR/push by the repository owner.
 
 ### P-27 — Final PRD traceability + DoD check — ✅ DONE
 - **Evidence:** `docs/PRD.md` updated with test/CI evidence (§2.5), configuration status (§10.5), risk status (§13), resolved SP decision (§14), traceability rows (§15) and a new implementation-status section (§16). Every phase P-01…P-27 (except deferred P-05) has its own commit and passing verification recorded above.

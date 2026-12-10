@@ -71,6 +71,7 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
                 if (!isExists)
                 {
                     var command = _mapper.Map<CategoryAddCommand>(model);
+                    command.BlogSiteId = blogSite.Id;
                     var result = await _mediator.SendCommandAsync<CategoryAddCommand, 
                         Category>(command);
 

@@ -20,6 +20,7 @@ namespace BlogSite.Application.Features.Categories.Commands
         {
             var category = _mapper.Map<Category>(command);
             category.Id = IdentityGenerator.NewSequentialGuid();
+            category.BlogsiteId = command.BlogSiteId;
 
             await _applicationUnitOfWork.CategoryRepository.AddAsync(category,cancellationToken);
             await _applicationUnitOfWork.SaveAsync(cancellationToken);

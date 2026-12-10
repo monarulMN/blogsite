@@ -18,6 +18,7 @@ namespace BlogSite.Application.Features.Comments.Commands
         {
             var comment = _mapper.Map<Comment>(command);
             comment.Id = IdentityGenerator.NewSequentialGuid();
+            comment.BlogsiteId = command.BlogSiteId;
 
             await _applicationUnitOfWork.CommentRepository.AddAsync(comment, cancellationToken);
             await _applicationUnitOfWork.SaveAsync(cancellationToken);
