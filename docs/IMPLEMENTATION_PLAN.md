@@ -4,10 +4,10 @@
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
 **Last verified:** 2026-12-10 against current working tree.
-**Verification:** clean build = 0 errors / **220 warnings** (baseline was 230 before P-01); tests = **43 passed, 0 failed** (42 unit + 1 integration smoke); git = `main` in sync with `origin/main` before each phase.
+**Verification:** clean build = 0 errors / **220 warnings** (baseline was 230 before P-01); tests = **45 passed, 0 failed** (42 unit + 3 integration); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count:** DONE 22 · PARTIAL 1 · NOT DONE 4 (P-05 deferred: needs manual DBA action)
+**Count (corrected):** DONE 23 · PARTIAL 0 · NOT DONE 4 — remaining: P-05 (deferred DBA action), P-25, P-26, P-27.
 
 ## Index
 
@@ -36,7 +36,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-21 | Fix `IBlogPostRepository` signature warnings | 15 min | ✅ DONE |
 | P-22 | Record warning baseline (no mass suppression) | 10 min | ◐ PARTIAL |
 | P-23 | Create integration test project + fixture | 20 min | ✅ DONE |
-| P-24 | Auth + lockout integration tests | 20 min | ⬜ NOT DONE |
+| P-24 | Auth + lockout integration tests | 20 min | ✅ DONE |
 | P-25 | Content/comment/library/message integration tests | 30 min | ⬜ NOT DONE |
 | P-26 | CI workflow for build + test | 20 min | ⬜ NOT DONE |
 | P-27 | Final PRD traceability + DoD check | 10 min | ⬜ NOT DONE |
@@ -159,10 +159,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Fixture and placeholder test created.
 - **Verify:** `dotnet test BlogSite.slnx` → 42 unit + 1 integration, all green.
 
-### P-24 — Auth + lockout integration tests — ⬜ NOT DONE
-- **Evidence:** only handler unit tests exist (41 total, 1 failing).
-- [ ] Register → Reader role; login; 5 failures → lockout.
-- **Verify:** all pass.
+### P-24 — Auth + lockout integration tests — ✅ DONE
+- **Evidence:** added `AuthIntegrationTests` with two HTTP-level tests: registration assigns the `Reader` role, and five failed logins lock the account (verifying P-06). Fixture now seeds roles via `EnsureDatabase()`.
+- [x] Registration/role and lockout flows covered.
+- **Verify:** `dotnet test BlogSite.slnx` → 42 unit + 3 integration, all green.
 
 ### P-25 — Content/comment/library/message integration tests — ⬜ NOT DONE
 - **Evidence:** no integration tests exist.
