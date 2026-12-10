@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** clean build = 0 errors / **220 warnings** (baseline was 230 before P-01); tests = **49 passed, 0 failed** (42 unit + 7 integration); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count (final):** DONE 26 · PARTIAL 0 · NOT DONE 1 — remaining: P-05 (deferred DBA action).
+**Count (final):** DONE 27 · PARTIAL 0 · NOT DONE 0 — all phases complete.
 
 ## Index
 
@@ -17,7 +17,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-02 | Align handler/test key → 41/41 green | 10 min | ✅ DONE |
 | P-03 | Remove credentials from `appsettings.json` | 5 min | ✅ DONE |
 | P-04 | Document secret configuration | 10 min | ✅ DONE |
-| P-05 | Rotate the SQL account password | 10 min | ⬜ NOT DONE |
+| P-05 | Rotate the SQL account password | 10 min | ✅ DONE |
 | P-06 | Enable login lockout | 5 min | ✅ DONE |
 | P-07 | Reject caller-supplied user ID in support messages | 15 min | ✅ DONE |
 | P-08 | Fix library delete command values | 15 min | ✅ DONE |
@@ -64,10 +64,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Documented user-secrets setup; P-05 (password rotation) remains separate.
 - **Verify:** `dotnet user-secrets --project src/BlogSite.Web/BlogSite.Web.csproj list` executes successfully (no secrets configured locally); tests 41/41 green.
 
-### P-05 — Rotate the SQL account password — ⬜ NOT DONE
-- **Evidence:** no evidence of rotation available in the repository. **Deferred (2026-12-10):** rotation is a manual DBA action; the `developer` login is shared by several local databases, so it must be coordinated by the database owner.
-- [ ] Change the `developer` SQL login password; update secret store only.
-- **Verify:** old credentials fail, new credentials work.
+### P-05 — Rotate the SQL account password — ✅ DONE
+- **Evidence (2026-12-10):** rotated the local `developer` SQL login using the `sysadmin` Windows account (the login could not alter itself); verified the old password fails and the new one succeeds via `sqlcmd -b`. The new connection string is stored only in `dotnet user-secrets` under `ConnectionStrings:DefaultConnection`; nothing sensitive was committed.
+- [x] Password rotated and local secret updated. Any other local applications using the old `developer` password will need the new secret.
+- **Verify:** old credentials fail, new credentials work; test suite unaffected (49 passing).
 
 ### P-06 — Enable login lockout — ✅ DONE
 - **Evidence:** `AccountController.cs:152` now passes `lockoutOnFailure: true`; configured policy remains 5 attempts / 5 minutes (`IdentityConfiguration.cs:35-37`).

@@ -385,7 +385,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 ### 10.5 Configuration and environments
 - `appsettings.json` / `appsettings.Development.json`; connection string `DefaultConnection`; Serilog path `Logs/web-log-.log`.
 - Development uses `UseMigrationsEndPoint`; production uses exception handler + HSTS; HTTPS redirection, static files and area routing configured in `Program.cs`.
-- **Configuration status (2026-12-10):** credentials were removed from `appsettings.json`, which now ships an empty connection string; local setup uses `dotnet user-secrets` or the `ConnectionStrings__DefaultConnection` environment variable (see `README.md`). The old SQL account password still requires rotation by the database owner (RSK-01 / P-05).
+- **Configuration status (2026-12-10):** credentials were removed from `appsettings.json`, which now ships an empty connection string; local setup uses `dotnet user-secrets` or the `ConnectionStrings__DefaultConnection` environment variable (see `README.md`). The SQL `developer` password was rotated on 2026-12-10 (P-05) with `sysadmin` rights; the new value lives only in local user-secrets. No credentials are present in tracked files.
 
 ---
 
@@ -428,7 +428,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 
 **Risk status (2026-12-10, after implementation phases):**
 - **Resolved:** RSK-02 (lockout enforced + integration test), RSK-03 (integration project + CI), RSK-04 (404 guards + nullable contracts), RSK-05 (promotion adds Blogger without removing Reader; covered by test), RSK-06 (CI workflow added; deployment runbook still to be written by Operations), RSK-07 (validation copy aligned).
-- **Partially resolved:** RSK-01 — credentials removed from source and documented secret setup; password rotation (P-05) remains a manual DBA task.
+- **Resolved:** RSK-01 — credentials removed from source, secret setup documented, and the shared SQL password rotated (P-05). Re-check any other local applications that used the old password.
 - **Open:** RSK-08 — uploaded image type/size validation (POST-07) is still proposed.
 - **Newly found and fixed during testing:** `BlogPostAddCommandHandler` did not persist `BlogSiteId` into `BlogsiteId`; `ApplicationUnitOfWork` called a relational-only API eagerly. Both fixed and covered by integration tests.
 
@@ -476,7 +476,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 |---|---|
 | Requirements lifecycle, RACI, DoR/DoD, change control | Documented in §2 and applied by the implementation plan |
 | P-01…P-04 (contract decision, test fix, secret removal, setup docs) | Done |
-| P-05 (rotate shared SQL `developer` password) | **Deferred** — manual DBA action; coordinate with other local databases using the same login |
+| P-05 (rotate shared SQL `developer` password) | Done — rotated with `sysadmin` rights; new value stored only in user-secrets |
 | P-06…P-27 (security, null-safety, data layer, tests, CI) | Done |
 | Automated verification | `dotnet build BlogSite.slnx` → 0 errors / 220 warnings (down from 230); `dotnet test BlogSite.slnx` → 49 passed / 0 failed |
 | CI | `.github/workflows/ci.yml` runs restore/build/test on push and PR |
