@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** clean build = 0 errors / **220 warnings** (baseline was 230 before P-01); tests = **49 passed, 0 failed** (42 unit + 7 integration); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count (corrected):** DONE 25 · PARTIAL 0 · NOT DONE 2 — remaining: P-05 (deferred DBA action), P-27.
+**Count (final):** DONE 26 · PARTIAL 0 · NOT DONE 1 — remaining: P-05 (deferred DBA action).
 
 ## Index
 
@@ -39,7 +39,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-24 | Auth + lockout integration tests | 20 min | ✅ DONE |
 | P-25 | Content/comment/library/message integration tests | 30 min | ✅ DONE |
 | P-26 | CI workflow for build + test | 20 min | ✅ DONE |
-| P-27 | Final PRD traceability + DoD check | 10 min | ⬜ NOT DONE |
+| P-27 | Final PRD traceability + DoD check | 10 min | ✅ DONE |
 
 ---
 
@@ -174,10 +174,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] CI workflow added.
 - **Verify:** local equivalent (restore + build + test) is green with 49 passing tests. GitHub Actions run will be verified on the next PR/push by the repository owner.
 
-### P-27 — Final PRD traceability + DoD check — ⬜ NOT DONE
-- **Evidence:** `docs/PRD.md` unchanged since commit `60b2348`; this plan is not yet committed.
-- [ ] Update PRD statuses/traceability; confirm every phase has a commit and passing tests.
-- **Verify:** PRD §2.4 Definition of Done satisfied.
+### P-27 — Final PRD traceability + DoD check — ✅ DONE
+- **Evidence:** `docs/PRD.md` updated with test/CI evidence (§2.5), configuration status (§10.5), risk status (§13), resolved SP decision (§14), traceability rows (§15) and a new implementation-status section (§16). Every phase P-01…P-27 (except deferred P-05) has its own commit and passing verification recorded above.
+- [x] PRD statuses, traceability and DoD check complete.
+- **Verify:** clean build 0 errors / 220 warnings; 49 tests passing; CI workflow present.
 
 ---
 

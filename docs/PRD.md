@@ -118,7 +118,7 @@ This section defines *how* requirements are managed on this project. It applies 
 - [ ] Code reviewed and merged; release notes updated.
 
 ### 2.5 Validation and acceptance
-- **Automated:** `dotnet test BlogSite.slnx` must be green. Existing test project covers application handlers only; integration/UAT coverage is a Phase-1 gap (RSK-03).
+- **Automated:** `dotnet test BlogSite.slnx` must be green. As of 2026-12-10 this means **49 passing tests**: 42 handler/repository unit tests in `Test/Blog.Application.Tests` plus 7 HTTP/service-level integration tests in `Test/Blog.Integration.Tests` (WebApplicationFactory + EF Core InMemory). CI runs restore/build/test on every push and PR (`.github/workflows/ci.yml`).
 - **UAT:** Each journey in Section 6 has a corresponding manual script with steps, expected result, and sign-off fields. QA records pass/fail against the acceptance criteria in Section 7.
 - **Security gate:** Verify role authorization attributes, anti-forgery tokens on POSTs, and that no connection strings or secrets are committed (see RSK-01).
 
@@ -385,7 +385,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 ### 10.5 Configuration and environments
 - `appsettings.json` / `appsettings.Development.json`; connection string `DefaultConnection`; Serilog path `Logs/web-log-.log`.
 - Development uses `UseMigrationsEndPoint`; production uses exception handler + HSTS; HTTPS redirection, static files and area routing configured in `Program.cs`.
-- **Action required:** move the checked-in credentials to secrets (RSK-01) before any non-local deployment.
+- **Configuration status (2026-12-10):** credentials were removed from `appsettings.json`, which now ships an empty connection string; local setup uses `dotnet user-secrets` or the `ConnectionStrings__DefaultConnection` environment variable (see `README.md`). The old SQL account password still requires rotation by the database owner (RSK-01 / P-05).
 
 ---
 
@@ -426,6 +426,12 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 | RSK-07 | Comment text validation message (≥5) disagrees with `MinimumLength = 2` | Low / Low | Align model validation and copy | Developer |
 | RSK-08 | Local file uploads have no type/size limits | Medium / Medium | Implement POST-07 validation before production | Developer |
 
+**Risk status (2026-12-10, after implementation phases):**
+- **Resolved:** RSK-02 (lockout enforced + integration test), RSK-03 (integration project + CI), RSK-04 (404 guards + nullable contracts), RSK-05 (promotion adds Blogger without removing Reader; covered by test), RSK-06 (CI workflow added; deployment runbook still to be written by Operations), RSK-07 (validation copy aligned).
+- **Partially resolved:** RSK-01 — credentials removed from source and documented secret setup; password rotation (P-05) remains a manual DBA task.
+- **Open:** RSK-08 — uploaded image type/size validation (POST-07) is still proposed.
+- **Newly found and fixed during testing:** `BlogPostAddCommandHandler` did not persist `BlogSiteId` into `BlogsiteId`; `ApplicationUnitOfWork` called a relational-only API eagerly. Both fixed and covered by integration tests.
+
 **Assumptions:** SQL Server is available; single-tenant deployment; one blog per author; roles are seeded at deployment; English-language UI for this release.
 
 **Dependencies:** SQL Server instance and migration execution; Identity role seeding; nominated Product Owner and QA owner; secret store for R1.
@@ -440,7 +446,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 4. What is the data retention policy for comment/report emails (NFR-10)?
 5. Are Admin and Support intended to have identical permissions, or should Support be read-only for some operations?
 6. What are the agreed numeric targets for adoption and engagement KPIs at R2 planning?
-7. **RESOLVED (2026-12-10, P-01) — `GetBlogPostSp` sort parameter name: `@OrderBy`.** Decision basis: no stored-procedure definition exists in the repository, in any git revision, or in any local SQL Server database (the `Blog` database contains zero procedures); the only executable contract is `Test/Blog.Application.Tests/Features/BlogPosts/Queries/GetBlogPostsAdvanceSearchQueryHandlerTest.cs:82`, which expects the key `OrderBy`. The handler currently sends `SortOrder`, so P-02 will change the handler key to `OrderBy`. This decision is provisional: re-open it if a DBA supplies a conflicting procedure definition. Note that the procedure itself must also be created before advanced search can work at runtime.
+7. **RESOLVED (2026-12-10, P-01) — `GetBlogPostSp` sort parameter name: `@OrderBy`.** Decision basis: no stored-procedure definition exists in the repository, in any git revision, or in any local SQL Server database (the `Blog` database contains zero procedures); the only executable contract is `Test/Blog.Application.Tests/Features/BlogPosts/Queries/GetBlogPostsAdvanceSearchQueryHandlerTest.cs:82`, which expects the key `OrderBy`. P-02 applied the decision by changing the handler key from `SortOrder` to `OrderBy`. This decision is provisional: re-open it if a DBA supplies a conflicting procedure definition. Note that the procedure itself must also be created before advanced search can work at runtime.
 
 ---
 
@@ -459,7 +465,24 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 | ENG-01..05 | `Areas/Reader/Controllers/{Library,Report,Support}Controller.cs`; `Features/Librarys/**`, `Features/Reports/**`, `Features/Messages/**` |
 | ADM-01..06 | `Areas/Admin/Controllers/**`; `Areas/Admin/Models/DashboardModel.cs`; `Features/Users/Queries/**` |
 | NFR-05 | `src/BlogSite.Infrastructure/Data/ApplicationDbContext.cs`; `Data/Migrations/**`; `Features/*/Commands/*Handler.cs` |
-| NFR-07/08 | `src/BlogSite.Web/Program.cs`; `Test/Blog.Application.Tests/**` |
+| NFR-07/08 | `src/BlogSite.Web/Program.cs`; `Test/Blog.Application.Tests/**`; `Test/Blog.Integration.Tests/**`; `.github/workflows/ci.yml` |
+| Implementation tracking | `docs/IMPLEMENTATION_PLAN.md` — P-01…P-27 status, evidence, commit history |
+
+---
+
+## 16. Implementation status (2026-12-10)
+
+| Item | Status |
+|---|---|
+| Requirements lifecycle, RACI, DoR/DoD, change control | Documented in §2 and applied by the implementation plan |
+| P-01…P-04 (contract decision, test fix, secret removal, setup docs) | Done |
+| P-05 (rotate shared SQL `developer` password) | **Deferred** — manual DBA action; coordinate with other local databases using the same login |
+| P-06…P-27 (security, null-safety, data layer, tests, CI) | Done |
+| Automated verification | `dotnet build BlogSite.slnx` → 0 errors / 220 warnings (down from 230); `dotnet test BlogSite.slnx` → 49 passed / 0 failed |
+| CI | `.github/workflows/ci.yml` runs restore/build/test on push and PR |
+| Remaining product work | POST-07 image upload validation, AUTH-04 email confirmation, NFR targets, and open questions §14 |
+
+All phases were executed as small, individually committed changes; the authoritative per-phase evidence and commit trail are in `docs/IMPLEMENTATION_PLAN.md`.
 
 ---
 
