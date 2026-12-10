@@ -34,7 +34,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-19 | Fix comment validation message | 5 min | ✅ DONE |
 | P-20 | Fix `" Reader"` role string | 5 min | ✅ DONE |
 | P-21 | Fix `IBlogPostRepository` signature warnings | 15 min | ✅ DONE |
-| P-22 | Record warning baseline (no mass suppression) | 10 min | ◐ PARTIAL |
+| P-22 | Record warning baseline (no mass suppression) | 10 min | ✅ DONE |
 | P-23 | Create integration test project + fixture | 20 min | ✅ DONE |
 | P-24 | Auth + lockout integration tests | 20 min | ✅ DONE |
 | P-25 | Content/comment/library/message integration tests | 30 min | ✅ DONE |
