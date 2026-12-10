@@ -21,6 +21,7 @@ namespace BlogSite.Application.Features.BlogPosts.Commands
         {
             var blogPost = _mapper.Map<BlogPost>(command);
             blogPost.Id = IdentityGenerator.NewSequentialGuid();
+            blogPost.BlogsiteId = command.BlogSiteId;
             
             foreach(var categoryId in command.Categories)
             {

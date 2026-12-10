@@ -15,7 +15,10 @@ namespace BlogSite.Infrastructure.Data
         public ITagRepository TagRepository { get; private set; }
         public IBlogPostRepository BlogPostRepository { get; private set; }
 
-        public ISqlUtility SqlUtility { get; private set; }
+        private readonly ApplicationDbContext _dbContext;
+        private ISqlUtility? _sqlUtility;
+
+        public ISqlUtility SqlUtility => _sqlUtility ??= new SqlUtility(_dbContext.Database.GetDbConnection());
 
         public IMessageRepository MessageRepository { get; set; }
         public IReportRepository ReportRepository { get; set; }
@@ -33,7 +36,7 @@ namespace BlogSite.Infrastructure.Data
             ILibraryRepository libraryRepository,
             ICommentRepository commentRepository) : base(dbContext)
         {
-            SqlUtility = new SqlUtility(dbContext.Database.GetDbConnection());
+            _dbContext = dbContext;
             UserRepository = userRepository;
             BlogSiteRepository = blogSiteRepository;
             CategoryRepository = categoryRepository;

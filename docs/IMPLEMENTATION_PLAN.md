@@ -4,10 +4,10 @@
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
 **Last verified:** 2026-12-10 against current working tree.
-**Verification:** clean build = 0 errors / **220 warnings** (baseline was 230 before P-01); tests = **45 passed, 0 failed** (42 unit + 3 integration); git = `main` in sync with `origin/main` before each phase.
+**Verification:** clean build = 0 errors / **220 warnings** (baseline was 230 before P-01); tests = **49 passed, 0 failed** (42 unit + 7 integration); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count (corrected):** DONE 23 · PARTIAL 0 · NOT DONE 4 — remaining: P-05 (deferred DBA action), P-25, P-26, P-27.
+**Count (corrected):** DONE 24 · PARTIAL 0 · NOT DONE 3 — remaining: P-05 (deferred DBA action), P-26, P-27.
 
 ## Index
 
@@ -37,7 +37,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-22 | Record warning baseline (no mass suppression) | 10 min | ◐ PARTIAL |
 | P-23 | Create integration test project + fixture | 20 min | ✅ DONE |
 | P-24 | Auth + lockout integration tests | 20 min | ✅ DONE |
-| P-25 | Content/comment/library/message integration tests | 30 min | ⬜ NOT DONE |
+| P-25 | Content/comment/library/message integration tests | 30 min | ✅ DONE |
 | P-26 | CI workflow for build + test | 20 min | ⬜ NOT DONE |
 | P-27 | Final PRD traceability + DoD check | 10 min | ⬜ NOT DONE |
 
@@ -164,10 +164,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] Registration/role and lockout flows covered.
 - **Verify:** `dotnet test BlogSite.slnx` → 42 unit + 3 integration, all green.
 
-### P-25 — Content/comment/library/message integration tests — ⬜ NOT DONE
-- **Evidence:** no integration tests exist.
-- [ ] Blog creation → Blogger role; publish → public visibility; comment/approve; library add/delete; cross-user message denial.
-- **Verify:** all pass.
+### P-25 — Content/comment/library/message integration tests — ✅ DONE
+- **Evidence:** added `PlatformFlowIntegrationTests` covering blog creation + Blogger promotion + published/draft visibility, comment approval, library add/list/delete (including the no-op second delete), and the Reader support endpoint returning only the authenticated user's conversation. The tests exposed two real bugs, both fixed: `BlogPostAddCommandHandler` did not copy `BlogSiteId` into `BlogsiteId`, and `ApplicationUnitOfWork` eagerly called a relational-only API when constructing `SqlUtility` (now lazy).
+- [x] All five flows covered.
+- **Verify:** `dotnet test BlogSite.slnx` → 42 unit + 7 integration, all green.
 
 ### P-26 — CI workflow for build + test — ⬜ NOT DONE
 - **Evidence:** `.github/workflows` does not exist.
