@@ -118,7 +118,7 @@ This section defines *how* requirements are managed on this project. It applies 
 - [ ] Code reviewed and merged; release notes updated.
 
 ### 2.5 Validation and acceptance
-- **Automated:** `dotnet test BlogSite.slnx` must be green. As of 2026-12-10 this means **49 passing tests**: 42 handler/repository unit tests in `Test/Blog.Application.Tests` plus 7 HTTP/service-level integration tests in `Test/Blog.Integration.Tests` (WebApplicationFactory + EF Core InMemory). CI runs restore/build/test on every push and PR (`.github/workflows/ci.yml`).
+- **Automated:** `dotnet test BlogSite.slnx` must be green. As of 2026-12-10 this means **49 passing tests in the single `Test/Blog.Application.Tests` project** (42 unit + 7 HTTP/service-level integration tests under `IntegrationTests/`). The `WebApplicationFactory` fixture lives in the matching web project at `src/BlogSite.Web/BlogSiteWebApplicationFactory.cs` and uses EF Core InMemory. CI runs restore/build/test on every push and PR (`.github/workflows/ci.yml`).
 - **UAT:** Each journey in Section 6 has a corresponding manual script with steps, expected result, and sign-off fields. QA records pass/fail against the acceptance criteria in Section 7.
 - **Security gate:** Verify role authorization attributes, anti-forgery tokens on POSTs, and that no connection strings or secrets are committed (see RSK-01).
 
@@ -427,7 +427,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 | RSK-08 | Local file uploads have no type/size limits | Medium / Medium | Implement POST-07 validation before production | Developer |
 
 **Risk status (2026-12-10, after implementation phases):**
-- **Resolved:** RSK-02 (lockout enforced + integration test), RSK-03 (integration project + CI), RSK-04 (404 guards + nullable contracts), RSK-05 (promotion adds Blogger without removing Reader; covered by test), RSK-06 (CI workflow added; deployment runbook still to be written by Operations), RSK-07 (validation copy aligned).
+- **Resolved:** RSK-02 (lockout enforced + integration test), RSK-03 (integration tests in the existing test project + CI), RSK-04 (404 guards + nullable contracts), RSK-05 (promotion adds Blogger without removing Reader; covered by test), RSK-06 (CI workflow added; deployment runbook still to be written by Operations), RSK-07 (validation copy aligned).
 - **Resolved:** RSK-01 — credentials removed from source, secret setup documented, and the shared SQL password rotated (P-05). Re-check any other local applications that used the old password.
 - **Open:** RSK-08 — uploaded image type/size validation (POST-07) is still proposed.
 - **Newly found and fixed during testing:** `BlogPostAddCommandHandler` did not persist `BlogSiteId` into `BlogsiteId`; `ApplicationUnitOfWork` called a relational-only API eagerly. Both fixed and covered by integration tests.
@@ -465,7 +465,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 | ENG-01..05 | `Areas/Reader/Controllers/{Library,Report,Support}Controller.cs`; `Features/Librarys/**`, `Features/Reports/**`, `Features/Messages/**` |
 | ADM-01..06 | `Areas/Admin/Controllers/**`; `Areas/Admin/Models/DashboardModel.cs`; `Features/Users/Queries/**` |
 | NFR-05 | `src/BlogSite.Infrastructure/Data/ApplicationDbContext.cs`; `Data/Migrations/**`; `Features/*/Commands/*Handler.cs` |
-| NFR-07/08 | `src/BlogSite.Web/Program.cs`; `Test/Blog.Application.Tests/**`; `Test/Blog.Integration.Tests/**`; `.github/workflows/ci.yml` |
+| NFR-07/08 | `src/BlogSite.Web/Program.cs`; `src/BlogSite.Web/BlogSiteWebApplicationFactory.cs`; `Test/Blog.Application.Tests/**` (including `IntegrationTests/`); `.github/workflows/ci.yml` |
 | Implementation tracking | `docs/IMPLEMENTATION_PLAN.md` — P-01…P-27 status, evidence, commit history |
 
 ---
@@ -478,7 +478,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 | P-01…P-04 (contract decision, test fix, secret removal, setup docs) | Done |
 | P-05 (rotate shared SQL `developer` password) | Done — rotated with `sysadmin` rights; new value stored only in user-secrets |
 | P-06…P-27 (security, null-safety, data layer, tests, CI) | Done |
-| Automated verification | `dotnet build BlogSite.slnx` → 0 errors / 220 warnings (down from 230); `dotnet test BlogSite.slnx` → 49 passed / 0 failed |
+| Automated verification | `dotnet build BlogSite.slnx` → 0 errors / 214 warnings (down from 230); `dotnet test BlogSite.slnx` → 49 passed / 0 failed in the single test project |
 | CI | `.github/workflows/ci.yml` runs restore/build/test on push and PR |
 | Remaining product work | POST-07 image upload validation, AUTH-04 email confirmation, NFR targets, and open questions §14 |
 

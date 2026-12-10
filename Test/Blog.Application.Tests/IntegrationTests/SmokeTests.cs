@@ -1,8 +1,9 @@
 using System.Net;
+using BlogSite.Web;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Shouldly;
 
-namespace Blog.Integration.Tests;
+namespace Blog.Application.Tests.IntegrationTests;
 
 public class SmokeTests
 {

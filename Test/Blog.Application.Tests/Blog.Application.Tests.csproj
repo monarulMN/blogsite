@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\BlogSite.Application\BlogSite.Application.csproj" />
     <ProjectReference Include="..\..\src\BlogSite.Infrastructure\BlogSite.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\BlogSite.Web\BlogSite.Web.csproj" />
   </ItemGroup>
 
   <ItemGroup>

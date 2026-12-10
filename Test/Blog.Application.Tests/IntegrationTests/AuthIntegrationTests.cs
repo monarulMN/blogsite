@@ -1,12 +1,13 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using BlogSite.Infrastructure.Identity;
+using BlogSite.Web;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
-namespace Blog.Integration.Tests;
+namespace Blog.Application.Tests.IntegrationTests;
 
 public class AuthIntegrationTests
 {

@@ -4,8 +4,12 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Blog.Integration.Tests;
+namespace BlogSite.Web;
 
+/// <summary>
+/// Boots the BlogSite web application for integration tests using an
+/// isolated EF Core InMemory database instead of SQL Server.
+/// </summary>
 public class BlogSiteWebApplicationFactory : WebApplicationFactory<Program>
 {
     private readonly string _databaseName = "integration-" + Guid.NewGuid().ToString("N");

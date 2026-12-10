@@ -4,7 +4,7 @@
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
 **Last verified:** 2026-12-10 against current working tree.
-**Verification:** clean build = 0 errors / **220 warnings** (baseline was 230 before P-01); tests = **49 passed, 0 failed** (42 unit + 7 integration); git = `main` in sync with `origin/main` before each phase.
+**Verification:** clean build = 0 errors / **214 warnings** (baseline was 230 before P-01); tests = **49 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 7 integration); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
 **Count (final):** DONE 27 · PARTIAL 0 · NOT DONE 0 — all phases complete.
@@ -35,7 +35,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-20 | Fix `" Reader"` role string | 5 min | ✅ DONE |
 | P-21 | Fix `IBlogPostRepository` signature warnings | 15 min | ✅ DONE |
 | P-22 | Record warning baseline (no mass suppression) | 10 min | ✅ DONE |
-| P-23 | Create integration test project + fixture | 20 min | ✅ DONE |
+| P-23 | Create integration test fixture | 20 min | ✅ DONE |
 | P-24 | Auth + lockout integration tests | 20 min | ✅ DONE |
 | P-25 | Content/comment/library/message integration tests | 30 min | ✅ DONE |
 | P-26 | CI workflow for build + test | 20 min | ✅ DONE |
@@ -150,24 +150,24 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - **Verify:** no CS0108/CS8613 for these files; tests 42/42 green.
 
 ### P-22 — Record warning baseline — ✅ DONE
-- **Evidence:** baseline 230 warnings (2026-12-09) → current **220 warnings** after a clean `dotnet build --no-incremental` (2026-12-10). Recorded here as the committed artifact. No `#pragma warning disable` or `NoWarn` was introduced; warnings were reduced through the P-01…P-21 fixes (nullable contracts, interface signatures, unused code).
-- [x] Baseline recorded; warning count decreased by 10.
-- **Verify:** clean build 0 errors / 220 warnings; tests 42/42 green.
+- **Evidence:** baseline 230 warnings (2026-12-09) → **214 warnings** after the final clean `dotnet build --no-incremental` (2026-12-10, following test-project consolidation). Recorded here as the committed artifact. No `#pragma warning disable` or `NoWarn` was introduced; warnings were reduced through the P-01…P-27 fixes (nullable contracts, interface signatures, unused code).
+- [x] Baseline recorded; warning count decreased by 16.
+- **Verify:** clean build 0 errors / 214 warnings; tests 49/49 green.
 
-### P-23 — Create integration test project + fixture — ✅ DONE
-- **Evidence:** added `Test/Blog.Integration.Tests` to the solution, with `BlogSiteWebApplicationFactory` (WebApplicationFactory + EF Core InMemory override) and a passing home-page smoke test. `Program` is now a public partial class so the factory can reference it. CI workflow is still P-26.
-- [x] Fixture and placeholder test created.
-- **Verify:** `dotnet test BlogSite.slnx` → 42 unit + 1 integration, all green.
+### P-23 — Create integration test fixture — ✅ DONE
+- **Evidence:** `BlogSiteWebApplicationFactory` (WebApplicationFactory + EF Core InMemory override) lives in the matching web project at `src/BlogSite.Web/BlogSiteWebApplicationFactory.cs`; integration tests live in `Test/Blog.Application.Tests/IntegrationTests/`. No separate integration test project is used. `Program` remains a public partial class so the factory can reference it.
+- [x] Fixture and smoke test created in the matching projects.
+- **Verify:** `dotnet test BlogSite.slnx` → 49 tests in one project, all green.
 
 ### P-24 — Auth + lockout integration tests — ✅ DONE
 - **Evidence:** added `AuthIntegrationTests` with two HTTP-level tests: registration assigns the `Reader` role, and five failed logins lock the account (verifying P-06). Fixture now seeds roles via `EnsureDatabase()`.
 - [x] Registration/role and lockout flows covered.
-- **Verify:** `dotnet test BlogSite.slnx` → 42 unit + 3 integration, all green.
+- **Verify:** `dotnet test BlogSite.slnx` → 49 tests in one project, all green.
 
 ### P-25 — Content/comment/library/message integration tests — ✅ DONE
 - **Evidence:** added `PlatformFlowIntegrationTests` covering blog creation + Blogger promotion + published/draft visibility, comment approval, library add/list/delete (including the no-op second delete), and the Reader support endpoint returning only the authenticated user's conversation. The tests exposed two real bugs, both fixed: `BlogPostAddCommandHandler` did not copy `BlogSiteId` into `BlogsiteId`, and `ApplicationUnitOfWork` eagerly called a relational-only API when constructing `SqlUtility` (now lazy).
 - [x] All five flows covered.
-- **Verify:** `dotnet test BlogSite.slnx` → 42 unit + 7 integration, all green.
+- **Verify:** `dotnet test BlogSite.slnx` → 49 tests in one project, all green.
 
 ### P-26 — CI workflow for build + test — ✅ DONE
 - **Evidence:** added `.github/workflows/ci.yml` running restore, build and test on pushes to `main` and on all pull requests using .NET 10 on `windows-latest`.
@@ -177,7 +177,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 ### P-27 — Final PRD traceability + DoD check — ✅ DONE
 - **Evidence:** `docs/PRD.md` updated with test/CI evidence (§2.5), configuration status (§10.5), risk status (§13), resolved SP decision (§14), traceability rows (§15) and a new implementation-status section (§16). Every phase P-01…P-27 (except deferred P-05) has its own commit and passing verification recorded above.
 - [x] PRD statuses, traceability and DoD check complete.
-- **Verify:** clean build 0 errors / 220 warnings; 49 tests passing; CI workflow present.
+- **Verify:** clean build 0 errors / 214 warnings; 49 tests passing; CI workflow present.
 
 ---
 

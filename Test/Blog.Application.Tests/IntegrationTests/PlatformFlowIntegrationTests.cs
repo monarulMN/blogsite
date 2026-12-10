@@ -10,19 +10,19 @@ using BlogSite.Domain.Dtos;
 using BlogSite.Domain.Entities;
 using BlogSite.Domain.Enums;
 using BlogSite.Infrastructure.Identity;
+using BlogSite.Web;
 using BlogSite.Web.Areas.Reader.Controllers;
 using Cortex.Mediator;
 using MapsterMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Shouldly;
 using System.Security.Claims;
 
-namespace Blog.Integration.Tests;
+namespace Blog.Application.Tests.IntegrationTests;
 
 public class PlatformFlowIntegrationTests
 {
