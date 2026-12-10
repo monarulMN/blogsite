@@ -182,7 +182,7 @@ public class PlatformFlowIntegrationTests
         var result = await controller.GetUserMessages();
         var ok = result.ShouldBeOfType<OkObjectResult>();
         var messages = ok.Value.ShouldBeAssignableTo<IList<Message>>();
-        messages.Count.ShouldBe(1);
+        messages!.Count.ShouldBe(1);
         messages[0].Text.ShouldBe("from A");
     }
 
