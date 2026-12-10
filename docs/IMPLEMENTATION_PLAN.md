@@ -4,7 +4,7 @@
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
 **Last verified:** 2026-12-10 against current working tree.
-**Verification:** clean build = 0 errors / **214 warnings** (baseline was 230 before P-01); tests = **51 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 9 integration); git = `main` in sync with `origin/main` before each phase.
+**Verification:** clean build = 0 errors / **212 warnings** (baseline was 230 before P-01); tests = **51 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 9 integration); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
 **Count (final):** DONE 27 · PARTIAL 0 · NOT DONE 0 — all phases complete.
@@ -150,9 +150,9 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - **Verify:** no CS0108/CS8613 for these files; tests 42/42 green.
 
 ### P-22 — Record warning baseline — ✅ DONE
-- **Evidence:** baseline 230 warnings (2026-12-09) → **214 warnings** after the final clean `dotnet build --no-incremental` (2026-12-10, following test-project consolidation). Recorded here as the committed artifact. No `#pragma warning disable` or `NoWarn` was introduced; warnings were reduced through the P-01…P-27 fixes (nullable contracts, interface signatures, unused code).
-- [x] Baseline recorded; warning count decreased by 16.
-- **Verify:** clean build 0 errors / 214 warnings; tests 49/49 green.
+- **Evidence:** baseline 230 warnings (2026-12-09) → **212 warnings** after the final clean `dotnet build --no-incremental` (2026-12-10, following test-project consolidation). Recorded here as the committed artifact. No `#pragma warning disable` or `NoWarn` was introduced; warnings were reduced through the P-01…P-27 fixes (nullable contracts, interface signatures, unused code).
+- [x] Baseline recorded; warning count decreased by 18.
+- **Verify:** clean build 0 errors / 212 warnings; tests 51/51 green.
 
 ### P-23 — Create integration test fixture — ✅ DONE
 - **Evidence:** `BlogSiteWebApplicationFactory` (WebApplicationFactory + EF Core InMemory override) lives in the matching web project at `src/BlogSite.Web/BlogSiteWebApplicationFactory.cs`; integration tests live in `Test/Blog.Application.Tests/IntegrationTests/`. No separate integration test project is used. `Program` remains a public partial class so the factory can reference it.
@@ -177,7 +177,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 ### P-27 — Final PRD traceability + DoD check — ✅ DONE
 - **Evidence:** `docs/PRD.md` updated with test/CI evidence (§2.5), configuration status (§10.5), risk status (§13), resolved SP decision (§14), traceability rows (§15) and a new implementation-status section (§16). Every phase P-01…P-27 (except deferred P-05) has its own commit and passing verification recorded above.
 - [x] PRD statuses, traceability and DoD check complete.
-- **Verify:** clean build 0 errors / 214 warnings; 49 tests passing; CI workflow present.
+- **Verify:** clean build 0 errors / 212 warnings; 49 tests passing; CI workflow present.
 
 ---
 

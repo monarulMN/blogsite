@@ -75,8 +75,8 @@ namespace Blog.Application.Tests.Features.Categories.Queries
 
             _mockCategoryRepository.Setup(x =>
                 x.GetPagedCategoriesAsync(
-                    query.PageIndex,
                     query.PageSize,
+                    query.PageIndex,
                     query.SortOrder,
                     query.SearchText,
                     query.BlogSiteId,

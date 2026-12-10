@@ -28,7 +28,7 @@ namespace BlogSite.Infrastructure.Data.Repositories
             return await GetDynamicAsync(pageIndex: pageIndex, pageSize: pageSize,
                 orderBy: sortOrder,
                 filter: x => 
-                    x.Name.Contains(searchText) &&
+                    (string.IsNullOrWhiteSpace(searchText) || x.Name.Contains(searchText)) &&
                     x.Status == Status.Active &&
                     x.BlogsiteId == blogSiteId,
                 include: null);
@@ -44,7 +44,7 @@ namespace BlogSite.Infrastructure.Data.Repositories
                 pageSize: pageSize,
                 orderBy: sortOrder,
                 filter:
-                    x => x.Name.Contains(searchText) &&
+                    x => (string.IsNullOrWhiteSpace(searchText) || x.Name.Contains(searchText)) &&
                     x.Status == Status.Active,
                 include:
                     x => x.Include(b => b.Blogsite));

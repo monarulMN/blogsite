@@ -3,6 +3,7 @@ using BlogSite.Application.Features.BlogPosts.Commands;
 using BlogSite.Application.Features.BlogPosts.Queries;
 using BlogSite.Application.Features.BlogSites.Commands;
 using BlogSite.Application.Features.Categories.Commands;
+using BlogSite.Application.Features.Categories.Queries;
 using BlogSite.Application.Features.Comments.Commands;
 using BlogSite.Application.Features.Librarys.Commands;
 using BlogSite.Application.Features.Librarys.Queries;
@@ -208,6 +209,10 @@ public class PlatformFlowIntegrationTests
             .CategoryRepository.GetByIdAsync(category.Id, CancellationToken.None);
         stored.ShouldNotBeNull();
         stored!.BlogsiteId.ShouldBe(blog.Id);
+
+        var paged = await mediator.SendQueryAsync<GetAllCategoriesQuery, (IList<Category>, int, int)>(
+            new GetAllCategoriesQuery { BlogSiteId = blog.Id, PageIndex = 1, PageSize = 10 });
+        paged.Item1.ShouldContain(c => c.Id == category.Id);
     }
 
     [Test]

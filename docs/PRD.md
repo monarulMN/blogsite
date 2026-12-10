@@ -478,7 +478,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 | P-01…P-04 (contract decision, test fix, secret removal, setup docs) | Done |
 | P-05 (rotate shared SQL `developer` password) | Done — rotated with `sysadmin` rights; new value stored only in user-secrets |
 | P-06…P-27 (security, null-safety, data layer, tests, CI) | Done |
-| Automated verification | `dotnet build BlogSite.slnx` → 0 errors / 214 warnings (down from 230); `dotnet test BlogSite.slnx` → 51 passed / 0 failed in the single test project |
+| Automated verification | `dotnet build BlogSite.slnx` → 0 errors / 212 warnings (down from 230); `dotnet test BlogSite.slnx` → 51 passed / 0 failed in the single test project |
 | CI | `.github/workflows/ci.yml` runs restore/build/test on push and PR |
 | Remaining product work | POST-07 image upload validation, AUTH-04 email confirmation, NFR targets, and open questions §14 |
 

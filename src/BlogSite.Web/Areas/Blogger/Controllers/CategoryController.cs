@@ -225,7 +225,7 @@ namespace BlogSite.Web.Areas.Blogger.Controllers
                 var categories = new
                 {
                     recordsTotal = total,
-                    recorrdsFiltered = totalDisplay,
+                    recordsFiltered = totalDisplay,
 
                     data = (from category in items
                             select new string[]
