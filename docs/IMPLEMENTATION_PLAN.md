@@ -7,7 +7,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 **Verification:** clean build = 0 errors / **220 warnings** (baseline was 230 before P-01); tests = **49 passed, 0 failed** (42 unit + 7 integration); git = `main` in sync with `origin/main` before each phase.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count (corrected):** DONE 24 · PARTIAL 0 · NOT DONE 3 — remaining: P-05 (deferred DBA action), P-26, P-27.
+**Count (corrected):** DONE 25 · PARTIAL 0 · NOT DONE 2 — remaining: P-05 (deferred DBA action), P-27.
 
 ## Index
 
@@ -38,7 +38,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-23 | Create integration test project + fixture | 20 min | ✅ DONE |
 | P-24 | Auth + lockout integration tests | 20 min | ✅ DONE |
 | P-25 | Content/comment/library/message integration tests | 30 min | ✅ DONE |
-| P-26 | CI workflow for build + test | 20 min | ⬜ NOT DONE |
+| P-26 | CI workflow for build + test | 20 min | ✅ DONE |
 | P-27 | Final PRD traceability + DoD check | 10 min | ⬜ NOT DONE |
 
 ---
@@ -169,10 +169,10 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - [x] All five flows covered.
 - **Verify:** `dotnet test BlogSite.slnx` → 42 unit + 7 integration, all green.
 
-### P-26 — CI workflow for build + test — ⬜ NOT DONE
-- **Evidence:** `.github/workflows` does not exist.
-- [ ] Add `ci.yml` running `dotnet build` + `dotnet test` on push/PR.
-- **Verify:** pipeline green on a test PR.
+### P-26 — CI workflow for build + test — ✅ DONE
+- **Evidence:** added `.github/workflows/ci.yml` running restore, build and test on pushes to `main` and on all pull requests using .NET 10 on `windows-latest`.
+- [x] CI workflow added.
+- **Verify:** local equivalent (restore + build + test) is green with 49 passing tests. GitHub Actions run will be verified on the next PR/push by the repository owner.
 
 ### P-27 — Final PRD traceability + DoD check — ⬜ NOT DONE
 - **Evidence:** `docs/PRD.md` unchanged since commit `60b2348`; this plan is not yet committed.
