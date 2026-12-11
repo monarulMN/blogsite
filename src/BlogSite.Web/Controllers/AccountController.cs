@@ -195,6 +195,64 @@ namespace BlogSite.Web.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        [Authorize]
+        public async Task<IActionResult> Manage()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user is null)
+                return Challenge();
+
+            var model = new ProfileModel
+            {
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                DateOfBirth = user.DateOfBirth,
+                Email = user.Email ?? string.Empty,
+                RegistrationDate = user.RegistrationDate
+            };
+
+            return View(model);
+        }
+
+        [Authorize]
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Manage(ProfileModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user is null)
+                return Challenge();
+
+            var existing = await _userManager.FindByEmailAsync(model.Email);
+            if (existing is not null && existing.Id != user.Id)
+            {
+                ModelState.AddModelError(nameof(model.Email), "This email address is already in use.");
+                return View(model);
+            }
+
+            user.FirstName = model.FirstName;
+            user.LastName = model.LastName;
+            user.DateOfBirth = model.DateOfBirth;
+
+            // Email is also the user name in this application; keep both in sync.
+            await _userStore.SetUserNameAsync(user, model.Email, CancellationToken.None);
+            await _emailStore.SetEmailAsync(user, model.Email, CancellationToken.None);
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(string.Empty, error.Description);
+                return View(model);
+            }
+
+            _logger.LogInformation("User {UserId} updated their profile.", user.Id);
+            TempData["StatusMessage"] = "Your profile has been updated.";
+            return RedirectToAction(nameof(Manage));
+        }
+
         public async Task<IActionResult> AccessDenied()
         {
             return View();

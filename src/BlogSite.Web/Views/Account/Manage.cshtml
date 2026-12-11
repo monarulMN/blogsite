@@ -1,0 +1,88 @@
+@model ProfileModel
+@{
+    ViewData["Title"] = "Your profile";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <div class="text-center mb-4">
+                <h1 class="fw-bold display-6">Your profile</h1>
+                <p class="text-muted">Update the details other members see on your blog.</p>
+            </div>
+
+            @if (TempData["StatusMessage"] is string message)
+            {
+                <div class="alert alert-success" role="status">@message</div>
+            }
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <form asp-controller="Account"
+                          asp-action="Manage"
+                          method="post"
+                          asp-antiforgery="true">
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3"></div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="FirstName" class="form-label"></label>
+                                <input asp-for="FirstName" class="form-control" />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="LastName" class="form-label"></label>
+                                <input asp-for="LastName" class="form-control" />
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DateOfBirth" class="form-label"></label>
+                            <input asp-for="DateOfBirth"
+                                   type="date"
+                                   class="form-control"
+                                   max="@DateTime.Today.AddYears(-10).ToString("yyyy-MM-dd")" />
+                            <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email"
+                                   type="email"
+                                   class="form-control"
+                                   autocomplete="username" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="RegistrationDate" class="form-label"></label>
+                            <p class="form-control-plaintext">
+                                @Model.RegistrationDate.ToString("dd MMM yyyy")
+                            </p>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-dark rounded-pill px-4">
+                                Save changes
+                            </button>
+                            <a asp-controller="Home"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary rounded-pill px-4">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

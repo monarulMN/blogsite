@@ -102,6 +102,80 @@ public class AuthIntegrationTests
     }
 
     [Test]
+    public async Task Manage_RequiresAuthentication()
+    {
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false
+        });
+
+        var response = await client.GetAsync("/Account/Manage");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        response.Headers.Location!.ToString().ShouldContain("/Account/Login");
+    }
+
+    [Test]
+    public async Task Manage_UpdatesProfileForSignedInUser()
+    {
+        var email = $"profile-{Guid.NewGuid():N}@example.com";
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                FirstName = "Original",
+                LastName = "Name",
+                DateOfBirth = new DateTime(1990, 1, 1)
+            };
+            (await userManager.CreateAsync(user, "Passw0rd!")).Succeeded.ShouldBeTrue();
+        }
+
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false
+        });
+
+        var loginToken = await GetAntiforgeryToken(client, "/Account/Login");
+        var loginForm = new Dictionary<string, string>
+        {
+            ["Email"] = email,
+            ["Password"] = "Passw0rd!",
+            ["__RequestVerificationToken"] = loginToken
+        };
+        (await client.PostAsync("/Account/Login", new FormUrlEncodedContent(loginForm)))
+            .StatusCode.ShouldBe(HttpStatusCode.Redirect);
+
+        var manageToken = await GetAntiforgeryToken(client, "/Account/Manage");
+        var newEmail = $"updated-{Guid.NewGuid():N}@example.com";
+        var profileForm = new Dictionary<string, string>
+        {
+            ["FirstName"] = "Updated",
+            ["LastName"] = "Person",
+            ["DateOfBirth"] = "1995-05-10",
+            ["Email"] = newEmail,
+            ["__RequestVerificationToken"] = manageToken
+        };
+
+        var response = await client.PostAsync("/Account/Manage", new FormUrlEncodedContent(profileForm));
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        response.Headers.Location!.ToString().ShouldBe("/Account/Manage");
+
+        using var verifyScope = _factory.Services.CreateScope();
+        var verifyManager = verifyScope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var updated = await verifyManager.FindByEmailAsync(newEmail);
+        updated.ShouldNotBeNull();
+        updated.FirstName.ShouldBe("Updated");
+        updated.LastName.ShouldBe("Person");
+        updated.DateOfBirth.Date.ShouldBe(new DateTime(1995, 5, 10));
+        updated.UserName.ShouldBe(newEmail);
+    }
+
+    [Test]
     public async Task Login_AfterFiveFailures_LocksAccount()
     {
         const string password = "Passw0rd!";
