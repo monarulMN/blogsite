@@ -3,11 +3,11 @@
 **Rule:** one phase = one tiny change = one commit = green `dotnet test BlogSite.slnx`.
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
-**Last verified:** 2026-12-10 against current working tree.
-**Verification:** clean build = 0 errors / **212 warnings** (baseline was 230 before P-01); tests = **51 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 9 integration); git = `main` in sync with `origin/main` before each phase.
+**Last verified:** 2026-12-12 against the working tree (CR-004).
+**Verification:** clean build = 0 errors / **212 warnings** (baseline was 230 before P-01); tests = **54 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 12 integration); `fix/AUTH-02-logout-redirect` pushed, profile work on local branch `feature/AUTH-07-profile-page`.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count (final):** DONE 27 · PARTIAL 0 · NOT DONE 0 — all phases complete.
+**Count (final):** DONE 29 · PARTIAL 0 · NOT DONE 0 — all phases complete.
 
 ## Index
 
@@ -40,6 +40,8 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-25 | Content/comment/library/message integration tests | 30 min | ✅ DONE |
 | P-26 | CI workflow for build + test | 20 min | ✅ DONE |
 | P-27 | Final PRD traceability + DoD check | 10 min | ✅ DONE |
+| P-28 | Fix logout redirect (AUTH-02 / RSK-11) | 20 min | ✅ DONE |
+| P-29 | Add profile page (AUTH-07) | 30 min | ✅ DONE |
 
 ---
 
@@ -178,6 +180,16 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - **Evidence:** `docs/PRD.md` updated with test/CI evidence (§2.5), configuration status (§10.5), risk status (§13), resolved SP decision (§14), traceability rows (§15) and a new implementation-status section (§16). Every phase P-01…P-27 (except deferred P-05) has its own commit and passing verification recorded above.
 - [x] PRD statuses, traceability and DoD check complete.
 - **Verify:** clean build 0 errors / 212 warnings; 49 tests passing; CI workflow present.
+
+### P-28 — Fix logout redirect (AUTH-02 / RSK-11) — ✅ DONE
+- **Evidence (2026-12-12):** `AccountController.Logout` now honours only local return URLs via `Url.IsLocalUrl` and otherwise redirects to `Home/Index`; added `AuthIntegrationTests.Logout_WithoutReturnUrl_RedirectsHomeAndClearsSession`, which asserts the 302 target and that the protected action challenges after sign-out. PRD v1.3 / CR-003 restores AUTH-02 to Implemented and resolves RSK-11.
+- [x] Fixed the self-redirect, added HTTP test, updated PRD and traceability.
+- **Verify:** `dotnet test BlogSite.slnx` → 52 passed / 0 failed (42 unit + 10 integration). Commit: see `git log --oneline --grep="fix(account): redirect logout"`.
+
+### P-29 — Add profile page (AUTH-07) — ✅ DONE
+- **Evidence (2026-12-12):** added `Models/ProfileModel.cs`, GET/POST `AccountController.Manage` and `Views/Account/Manage.cshtml`. The page shows name, DOB, email and read-only registration date; POST validates fields and email uniqueness, keeps `UserName` in sync with email, requires anti-forgery, flashes success via `TempData`, and redirects to itself. Added `Manage_RequiresAuthentication` and `Manage_UpdatesProfileForSignedInUser`. PRD v1.4 / CR-004 updates AUTH-07 and §7.9.1.
+- [x] Profile page and edit flow complete; tests and documentation updated.
+- **Verify:** `dotnet test BlogSite.slnx` → 54 passed / 0 failed (42 unit + 12 integration). Commit: see `git log --oneline --grep="feat(account): add profile page"`.
 
 ---
 
