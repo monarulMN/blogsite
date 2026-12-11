@@ -4,7 +4,7 @@
 | Field | Value |
 |---|---|
 | **Document ID** | BLOG-PRD-001 |
-| **Version** | 1.4 |
+| **Version** | 1.5 |
 | **Status** | Baseline + target CRUD process + profile page — Ready for stakeholder review |
 | **Date** | 2026-12-09 |
 | **Last updated** | 2026-12-12 |
@@ -24,6 +24,7 @@
 | 1.2 | 2026-12-12 | Engineering | Rewrote §7.9 as the **target/correct** CRUD process; current deviations are recorded as **Proposed** gaps against RSK-09…RSK-13. Restored BLOG-06 to Implemented with corrected soft-delete criteria. Documentation-only (CR-002). |
 | 1.3 | 2026-12-12 | Engineering | Fixed AUTH-02 / RSK-11 logout redirect in `AccountController`, added an integration test (52 passing), restored AUTH-02 to Implemented, and recorded the change as CR-003. |
 | 1.4 | 2026-12-12 | Engineering | Added the `/Account/Manage` view + edit profile page (AUTH-07), two integration tests (54 passing), and recorded the change as CR-004. |
+| 1.5 | 2026-12-12 | Engineering | Repointed all Profile/Login/Register/Logout navigation links to the MVC account actions, added a rendered-link integration test (55 passing), and recorded the change as CR-005. |
 
 ### Approval / sign-off
 
@@ -123,7 +124,7 @@ This section defines *how* requirements are managed on this project. It applies 
 - [ ] Code reviewed and merged; release notes updated.
 
 ### 2.5 Validation and acceptance
-- **Automated:** `dotnet test BlogSite.slnx` must be green. As of 2026-12-12 this means **54 passing tests in the single `Test/Blog.Application.Tests` project** (42 unit + 12 HTTP/service-level integration tests under `IntegrationTests/`). The `WebApplicationFactory` fixture lives in the matching web project at `src/BlogSite.Web/BlogSiteWebApplicationFactory.cs` and uses EF Core InMemory. CI runs restore/build/test on every push and PR (`.github/workflows/ci.yml`).
+- **Automated:** `dotnet test BlogSite.slnx` must be green. As of 2026-12-12 this means **55 passing tests in the single `Test/Blog.Application.Tests` project** (42 unit + 13 HTTP/service-level integration tests under `IntegrationTests/`). The `WebApplicationFactory` fixture lives in the matching web project at `src/BlogSite.Web/BlogSiteWebApplicationFactory.cs` and uses EF Core InMemory. CI runs restore/build/test on every push and PR (`.github/workflows/ci.yml`).
 - **UAT:** Each journey in Section 6 has a corresponding manual script with steps, expected result, and sign-off fields. QA records pass/fail against the acceptance criteria in Section 7.
 - **Security gate:** Verify role authorization attributes, anti-forgery tokens on POSTs, and that no connection strings or secrets are committed (see RSK-01).
 
@@ -137,6 +138,8 @@ Any change to an approved requirement is raised as a **Change Request** containi
 **CR-003 (2026-12-12, behaviour fix, pending sign-off).** Affected: AUTH-02, RSK-11, §7.9.1, §13, §15, §16. Reason: the account-process review confirmed that logout redirected back to itself. Change: `AccountController.Logout` honours only local return URLs via `Url.IsLocalUrl` and otherwise redirects to `Home/Index`; added `Logout_WithoutReturnUrl_RedirectsHomeAndClearsSession`. Impact: logout behaviour only; no schema or configuration change; `dotnet test BlogSite.slnx` → **52 passed / 0 failed** (42 unit + 10 integration). Requester: Engineering. Approvers: Product Owner / Engineering Lead (signature table above).
 
 **CR-004 (2026-12-12, behaviour addition, pending sign-off).** Affected: AUTH-07, §7.9.1, §15, §16. Reason: views linked to `/Account/Manage` but no page existed. Change: added `ProfileModel`, GET/POST `AccountController.Manage` and `Views/Account/Manage.cshtml` with anti-forgery, validation, duplicate-email rejection and a `TempData` success message; registration date is display-only. Impact: new authenticated feature only; no schema or configuration change; `dotnet test BlogSite.slnx` → **54 passed / 0 failed** (42 unit + 12 integration). Requester: Engineering. Approvers: Product Owner / Engineering Lead (signature table above).
+
+**CR-005 (2026-12-12, navigation fix, pending sign-off).** Affected: §7.9.1, §15, §16. Reason: `Views/Shared/_NavbarPartial` and `_LoginPartial` still targeted unmapped Identity Razor Pages, so the Profile link (and Login/Register/Logout) could not resolve. Change: both partials now use MVC `asp-controller`/`asp-action` for `Account/Manage`, `Account/Login`, `Account/Register` and `Account/Logout` (POST with anti-forgery); added `RootNavbar_ForSignedInUser_LinksToProfilePage`. Impact: navigation only; no schema or configuration change; `dotnet test BlogSite.slnx` → **55 passed / 0 failed** (42 unit + 13 integration). Requester: Engineering. Approvers: Product Owner / Engineering Lead (signature table above).
 
 ---
 
@@ -343,7 +346,7 @@ This catalogue defines the **intended correct process** for every Create/Read/Up
 |---|---|---|---|---|
 | **Create** | 1. GET `/Account/Register` renders the form. 2. POST validates name/DOB/email/password → `UserManager.CreateAsync` → `AddToRoleAsync(user, "Reader")` → `SignInAsync` → local redirect. If AUTH-04 is later enabled, redirect to a **mapped** confirmation page. | Anonymous (no global authorize filter) | User + `Reader` role; signed in | **Implemented** — verified by `AuthIntegrationTests.Register_AssignsReaderRole`. Email sender remains Proposed |
 | **Session** | Login uses `PasswordSignInAsync` with lockout; logout signs out and redirects Home unless a safe local return URL is supplied. | Anonymous / Authenticated | Session cleared; user lands on Home | **Implemented** (CR-003; RSK-11 resolved) |
-| **Read** | `/Account/Manage` shows the signed-in user's name, DOB, email and registration date. Admin `GetUserData` / `GetBlockedUserData` still need the built DataTables payload with encoded role text. | Owner / Admin, Support | Profile view; correct admin rows | **Implemented** for the profile page (CR-004); admin payload remains **Proposed** (RSK-10) |
+| **Read** | `/Account/Manage` shows the signed-in user's name, DOB, email and registration date. Admin `GetUserData` / `GetBlockedUserData` still need the built DataTables payload with encoded role text. | Owner / Admin, Support | Profile view; correct admin rows | **Implemented** for the profile page and its navigation links (CR-004/CR-005); admin payload remains **Proposed** (RSK-10) |
 | **Profile update** | POST `/Account/Manage` with AF validates fields and email uniqueness, updates first/last name, DOB and email (keeping `UserName` in sync), flashes success and redirects to the same page. | Owner | Updated profile | **Implemented** (CR-004) |
 | **Update** | `AddUserRole` / `RemoveUserRole` / `Block` / `UnBlock` validate AF and user existence, then call the Identity managers; flash text matches the action. | Admin, Support | Correct role/block state | **Proposed:** `RemoveUserRole` has no AF; AddUserRole says "removed role"; no null guards (RSK-12) |
 | **Delete** | No user deletion; blocking is the reversible equivalent (`IsBlocked`, `LockoutEnd`) and unblocking restores access. | Admin, Support | Account retained | **Implemented** |
@@ -582,7 +585,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 
 | Requirement | Primary source(s) |
 |---|---|
-| AUTH-01/02/07 | `src/BlogSite.Web/Controllers/AccountController.cs`; `src/BlogSite.Web/Models/{RegisterModel,ProfileModel}.cs`; `src/BlogSite.Web/Views/Account/{Login,Register,Manage}.cshtml`; `src/BlogSite.Infrastructure/Extensions/IdentityConfiguration.cs`; `Test/Blog.Application.Tests/IntegrationTests/AuthIntegrationTests.cs` |
+| AUTH-01/02/07 | `src/BlogSite.Web/Controllers/AccountController.cs`; `src/BlogSite.Web/Models/{RegisterModel,ProfileModel}.cs`; `src/BlogSite.Web/Views/Account/{Login,Register,Manage}.cshtml`; `src/BlogSite.Web/Views/Shared/{_LoginPartial,_NavbarPartial}.cshtml`; `src/BlogSite.Infrastructure/Extensions/IdentityConfiguration.cs`; `Test/Blog.Application.Tests/IntegrationTests/AuthIntegrationTests.cs` |
 | AUTH-03/04 | `src/BlogSite.Web/Controllers/AccountController.cs`; `src/BlogSite.Infrastructure/Extensions/IdentityConfiguration.cs` |
 | AUTH-05/06 | `src/BlogSite.Web/Areas/Blogger/Controllers/BlogController.cs`; role attributes across `Areas/*/Controllers` |
 | BLOG-01..06 | `src/BlogSite.Application/Features/BlogSites/**`; `src/BlogSite.Infrastructure/Data/Repositories/BlogSiteRepository.cs`; `Areas/Admin/Controllers/BlogSiteController.cs`; `Areas/Blogger/Controllers/BlogController.cs` |
@@ -607,11 +610,11 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 | P-01…P-04 (contract decision, test fix, secret removal, setup docs) | Done |
 | P-05 (rotate shared SQL `developer` password) | Done — rotated with `sysadmin` rights; new value stored only in user-secrets |
 | P-06…P-27 (security, null-safety, data layer, tests, CI) | Done |
-| Automated verification | `dotnet test BlogSite.slnx` → 54 passed / 0 failed in the single test project (42 unit + 12 integration); build → 0 errors / 212 warnings (recorded baseline) |
+| Automated verification | `dotnet test BlogSite.slnx` → 55 passed / 0 failed in the single test project (42 unit + 13 integration); build → 0 errors / 212 warnings (recorded baseline) |
 | CI | `.github/workflows/ci.yml` runs restore/build/test on push and PR |
 | CRUD catalogue | §7.9 rewritten 2026-12-12 as the target process (CR-002); current deviations marked **Proposed**; RSK-11 resolved, RSK-09/10/12/13 open |
 | AUTH-02 logout fix | 2026-12-12 (CR-003): `AccountController.Logout` redirects Home or to a safe local URL; HTTP integration test added; AUTH-02 restored to Implemented |
-| Profile page (AUTH-07) | 2026-12-12 (CR-004): `/Account/Manage` view + edit with AF, validation and email uniqueness; two integration tests added |
+| Profile page (AUTH-07) | 2026-12-12 (CR-004): `/Account/Manage` view + edit with AF, validation and email uniqueness; navigation links fixed in CR-005; three integration tests added |
 | Remaining product work | POST-07 image upload validation, AUTH-04 email confirmation, NFR targets, RSK-08/09/10/12/13, and open questions §14 |
 
 All phases were executed as small, individually committed changes; the authoritative per-phase evidence and commit trail are in `docs/IMPLEMENTATION_PLAN.md`.

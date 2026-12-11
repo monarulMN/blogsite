@@ -176,6 +176,43 @@ public class AuthIntegrationTests
     }
 
     [Test]
+    public async Task RootNavbar_ForSignedInUser_LinksToProfilePage()
+    {
+        var email = $"navbar-{Guid.NewGuid():N}@example.com";
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                FirstName = "Navbar",
+                LastName = "Test"
+            };
+            (await userManager.CreateAsync(user, "Passw0rd!")).Succeeded.ShouldBeTrue();
+        }
+
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false
+        });
+
+        var loginToken = await GetAntiforgeryToken(client, "/Account/Login");
+        var loginForm = new Dictionary<string, string>
+        {
+            ["Email"] = email,
+            ["Password"] = "Passw0rd!",
+            ["__RequestVerificationToken"] = loginToken
+        };
+        (await client.PostAsync("/Account/Login", new FormUrlEncodedContent(loginForm)))
+            .StatusCode.ShouldBe(HttpStatusCode.Redirect);
+
+        var html = await client.GetStringAsync("/");
+        html.ShouldContain("/Account/Manage");
+    }
+
+    [Test]
     public async Task Login_AfterFiveFailures_LocksAccount()
     {
         const string password = "Passw0rd!";

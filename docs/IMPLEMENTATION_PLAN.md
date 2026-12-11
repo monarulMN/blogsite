@@ -3,11 +3,11 @@
 **Rule:** one phase = one tiny change = one commit = green `dotnet test BlogSite.slnx`.
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
-**Last verified:** 2026-12-12 against the working tree (CR-004).
-**Verification:** clean build = 0 errors / **212 warnings** (baseline was 230 before P-01); tests = **54 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 12 integration); `fix/AUTH-02-logout-redirect` pushed, profile work on local branch `feature/AUTH-07-profile-page`.
+**Last verified:** 2026-12-12 against the working tree (CR-005).
+**Verification:** clean build = 0 errors / **212 warnings** (baseline was 230 before P-01); tests = **55 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 13 integration); `fix/AUTH-02-logout-redirect` pushed, profile work on `feature/AUTH-07-profile-page` (navigation fix commit local).
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count (final):** DONE 29 · PARTIAL 0 · NOT DONE 0 — all phases complete.
+**Count (final):** DONE 30 · PARTIAL 0 · NOT DONE 0 — all phases complete.
 
 ## Index
 
@@ -42,6 +42,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-27 | Final PRD traceability + DoD check | 10 min | ✅ DONE |
 | P-28 | Fix logout redirect (AUTH-02 / RSK-11) | 20 min | ✅ DONE |
 | P-29 | Add profile page (AUTH-07) | 30 min | ✅ DONE |
+| P-30 | Fix profile navigation links | 15 min | ✅ DONE |
 
 ---
 
@@ -190,6 +191,11 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - **Evidence (2026-12-12):** added `Models/ProfileModel.cs`, GET/POST `AccountController.Manage` and `Views/Account/Manage.cshtml`. The page shows name, DOB, email and read-only registration date; POST validates fields and email uniqueness, keeps `UserName` in sync with email, requires anti-forgery, flashes success via `TempData`, and redirects to itself. Added `Manage_RequiresAuthentication` and `Manage_UpdatesProfileForSignedInUser`. PRD v1.4 / CR-004 updates AUTH-07 and §7.9.1.
 - [x] Profile page and edit flow complete; tests and documentation updated.
 - **Verify:** `dotnet test BlogSite.slnx` → 54 passed / 0 failed (42 unit + 12 integration). Commit: see `git log --oneline --grep="feat(account): add profile page"`.
+
+### P-30 — Fix profile navigation links — ✅ DONE
+- **Evidence (2026-12-12):** `Views/Shared/_NavbarPartial.cshtml` and `Views/Shared/_LoginPartial.cshtml` no longer target unmapped Identity Razor Pages; Profile, Login, Register and Logout now use MVC `asp-controller`/`asp-action`, with Logout posted with anti-forgery. Added `RootNavbar_ForSignedInUser_LinksToProfilePage`. PRD v1.5 / CR-005 records the change.
+- [x] All profile/navigation links resolve to the MVC account actions.
+- **Verify:** `dotnet test BlogSite.slnx` → 55 passed / 0 failed (42 unit + 13 integration). Commit: see `git log --oneline --grep="fix(account): point navigation at MVC account actions"`.
 
 ---
 
