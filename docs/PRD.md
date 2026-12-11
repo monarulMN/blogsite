@@ -4,9 +4,10 @@
 | Field | Value |
 |---|---|
 | **Document ID** | BLOG-PRD-001 |
-| **Version** | 1.0 |
-| **Status** | Baseline — Ready for stakeholder review |
+| **Version** | 1.1 |
+| **Status** | Baseline + CRUD catalogue — Ready for stakeholder review |
 | **Date** | 2026-12-09 |
+| **Last updated** | 2026-12-12 |
 | **Prepared by** | Product / Engineering (documented from the current codebase) |
 | **Product Owner** | TBD — to be nominated at kickoff |
 | **Reviewers** | Engineering Lead, QA Lead, Security / Operations |
@@ -19,6 +20,7 @@
 | Version | Date | Author | Change summary |
 |---|---|---|---|
 | 1.0 | 2026-12-09 | Engineering | Initial baseline PRD derived from the implemented solution and its tests. |
+| 1.1 | 2026-12-11 (corrected 2026-12-12) | Engineering | Added §7.9 CRUD operation catalogue; recorded RSK-09…RSK-13; marked affected FRs Partial; corrected delete semantics and version/traceability metadata. Documentation-only (CR-001). Account CRUD re-check (2026-12-12) restored AUTH-01 to Implemented and narrowed RSK-11 to the logout redirect only. |
 
 ### Approval / sign-off
 
@@ -125,6 +127,8 @@ This section defines *how* requirements are managed on this project. It applies 
 ### 2.6 Change control
 Any change to an approved requirement is raised as a **Change Request** containing: CR ID, affected requirement ID(s), reason, impact on scope/time/cost/risk, and requester. The Product Owner and Engineering Lead approve or reject. Approved CRs increment the PRD minor version, update affected sections and the revision history, and re-trigger the verification gate. No code may be merged for a changed behaviour without an updated PRD.
 
+**CR-001 (2026-12-11, corrected 2026-12-12, documentation-only, pending sign-off).** Affected: AUTH-02, BLOG-04, BLOG-06, POST-03, TAX-01, COM-02, ADM-02, NFR-02; new risks RSK-09…RSK-13; Sections 7.9, 9, 13, 15, 16. AUTH-01 was initially marked Partial in error and has been restored to Implemented. Reason: the approved baseline conflated "implemented" with "correct"; a full CRUD review found documented gaps. A 2026-12-12 Account re-check removed the incorrect registration/2FA gap claims and narrowed RSK-11 to the logout redirect. Impact: no code, scope, time or cost change; status values now reflect code as-is; verification is unchanged (51 passing tests). Requester: Engineering. Approvers: Product Owner / Engineering Lead (signature table above).
+
 ---
 
 ## 3. Problem statement and opportunity
@@ -226,8 +230,8 @@ Status legend: **Implemented** (verified in code) · **Partial** (gap documented
 
 | ID | Requirement | Priority | Status | Acceptance criteria |
 |---|---|---|---|---|
-| AUTH-01 | Register with first/last name, date of birth, email and password; default to `Reader` role | Must | Implemented | Unique email enforced; password rules applied; user auto-signed-in on success; errors shown on failure |
-| AUTH-02 | Login/logout with optional "remember me" and safe return URL | Must | Implemented | Valid credentials sign in; invalid shows error; logout clears session; local redirect only |
+| AUTH-01 | Register with first/last name, date of birth, email and password; default to `Reader` role | Must | Implemented | Unique email enforced; password rules applied; user auto-signed-in on success; errors shown on failure. Verified by `AuthIntegrationTests.Register_AssignsReaderRole` — anonymous POST returns 302 and assigns `Reader` |
+| AUTH-02 | Login/logout with optional "remember me" and safe return URL | Must | Partial | Valid credentials sign in; invalid shows error; logout clears session; local redirect only. **Gap:** with no return URL, logout redirects back to the `Logout` action and the subsequent authorization challenge sends the user to Login instead of Home (RSK-11). The 2FA redirect branch is unreachable in this release (no enrolment UI / Razor Pages mapping) and is not a live defect |
 | AUTH-03 | Enforce lockout after repeated failed logins | Should | Partial | Identity options configure 5 attempts / 5 minutes, but `PasswordSignInAsync` currently passes `lockoutOnFailure: false`; must be enabled and tested |
 | AUTH-04 | Email verification before full access | Should | Proposed | Confirmation token generated but no sender is wired and `RequireConfirmedEmail = false`; decision required |
 | AUTH-05 | Promote a Reader to Blogger on creating a blog | Must | Implemented | `BlogController` adds `Blogger` role after successful blog creation; role visible in user roles |
@@ -241,9 +245,9 @@ Status legend: **Implemented** (verified in code) · **Partial** (gap documented
 | BLOG-01 | Blogger creates a single blog with name, description and unique slug | Must | Implemented | Slug lower-cased, dashes collapsed, unique index enforced; duplicate slug rejected |
 | BLOG-02 | Blogger updates blog profile | Must | Implemented | Change persisted; slug uniqueness preserved; timestamps updated |
 | BLOG-03 | Public "About" page for a blog | Should | Implemented | `/blog/{slug}/about` shows blog data for the matched slug |
-| BLOG-04 | Admin/Support lists all blog sites, including restricted/inactive | Must | Implemented | Admin list and inactive/restricted views return correct status-filtered sets |
+| BLOG-04 | Admin/Support lists all blog sites, including restricted/inactive | Must | Partial | Admin list and inactive/restricted views return correct status-filtered sets. **Gap:** paged query arguments are swapped and the restricted endpoint returns the raw request model instead of rows (RSK-09/RSK-10; see §7.9.2) |
 | BLOG-05 | Activate/deactivate a blog site | Must | Implemented | Status change persisted; public list includes only Active sites |
-| BLOG-06 | Delete a blog site | Should | Implemented | Delete command removes the site and respects FK delete behaviour (Restrict) with a clear error if dependencies exist |
+| BLOG-06 | Delete a blog site | Should | Partial | Delete command marks site, posts and categories inactive and physically removes already-inactive categories. **Gap:** this is a cascade soft delete, not the documented physical delete with a `Restrict` error (see §7.9.2 and RSK-13) |
 
 ### 7.3 Post authoring and management (POST)
 
@@ -251,7 +255,7 @@ Status legend: **Implemented** (verified in code) · **Partial** (gap documented
 |---|---|---|---|---|
 | POST-01 | Create a post with title, body, thumbnail upload, blog, categories and tags | Must | Implemented | Post gets sequential GUID; join records created for every selected category/tag; file saved via `SaveImageFile` |
 | POST-02 | Draft / Publish states | Must | Implemented | `BlogStatus` stored; only `Publish` + `Active` posts appear in public queries |
-| POST-03 | Edit and delete own posts | Must | Implemented | Update preserves relations; delete returns deleted ID; unauthorized access blocked by area role |
+| POST-03 | Edit and delete own posts | Must | Partial | Update preserves relations; delete returns deleted ID; unauthorized access blocked by area role. **Gap:** Blogger `Update`/`Delete` do not verify that the post belongs to the caller's blog (RSK-12) |
 | POST-04 | Blogger post list with DataTables search/sort/paging | Must | Implemented | Returns `recordsTotal`, `recordsFiltered`, HTML-encoded row data; sort expression built from allowed columns |
 | POST-05 | Admin/Support post list and delete | Must | Implemented | Admin query returns active posts with blog name; delete available |
 | POST-06 | Post detail with tags and comments | Must | Implemented | Public DTO includes active tags and active comments ordered by date |
@@ -261,7 +265,7 @@ Status legend: **Implemented** (verified in code) · **Partial** (gap documented
 
 | ID | Requirement | Priority | Status | Acceptance criteria |
 |---|---|---|---|---|
-| TAX-01 | Blogger CRUD categories scoped to own blog | Must | Implemented | Category belongs to blog site; duplicate name per blog rejected by filtered unique index |
+| TAX-01 | Blogger CRUD categories scoped to own blog | Must | Partial | Category belongs to blog site; duplicate name per blog rejected by filtered unique index. **Gap:** create/list are scoped to the caller's blog, but update/delete accept any category id (RSK-12) |
 | TAX-02 | Blogger CRUD tags | Must | Implemented | Tag names globally unique among active rows; create/update/delete commands available |
 | TAX-03 | Existence checks and search for categories/tags | Should | Implemented | Queries return boolean/search results used by validation and Select2-style pickers |
 | TAX-04 | Admin/Support can manage categories and tags platform-wide | Must | Implemented | Admin area lists (with totals) and update/delete flows available |
@@ -284,7 +288,7 @@ Status legend: **Implemented** (verified in code) · **Partial** (gap documented
 | ID | Requirement | Priority | Status | Acceptance criteria |
 |---|---|---|---|---|
 | COM-01 | Anonymous/reader comment with name, email, text on a published post | Must | Implemented | Validation: name 2–150, valid email, text ≥ 2 (message says 5); anti-forgery token required; 200 on success |
-| COM-02 | Threaded replies via `ParentCommentId` | Should | Implemented | Self-referencing relation with Restrict delete; replies visible under parent |
+| COM-02 | Threaded replies via `ParentCommentId` | Should | Partial | Self-referencing relation with Restrict delete; replies visible under parent. **Gap:** the command accepts `ParentCommentId` but no endpoint or view submits it — replies are rendered client-side only (RSK-13) |
 | COM-03 | Blogger moderation: list, approve, delete comments for managed blog | Must | Implemented | Blogger sees only own blog's comments; approve changes status; delete removes row |
 | COM-04 | Spam protection (rate limiting / CAPTCHA) | Should | Proposed | Repeated submissions from one source throttled; no automated spam accepted |
 
@@ -303,11 +307,113 @@ Status legend: **Implemented** (verified in code) · **Partial** (gap documented
 | ID | Requirement | Priority | Status | Acceptance criteria |
 |---|---|---|---|---|
 | ADM-01 | Dashboard KPIs: users, blog sites, categories, tags, posts, comments | Must | Implemented | Counts use active-status filters (users: not blocked); failures logged and view still rendered |
-| ADM-02 | User list with paging, search and blocked-user view | Must | Implemented | DataTables payload; blocked users query available |
+| ADM-02 | User list with paging, search and blocked-user view | Must | Partial | DataTables payload; blocked users query available. **Gap:** `GetUserData` returns `Json(model)` instead of the built rows; role badges are HTML-encoded so they display as literal markup (RSK-10) |
 | ADM-03 | Add/remove roles for a user | Must | Implemented | Role changes persisted via `UserManager`; allowed roles surfaced from role manager |
 | ADM-04 | Block / unblock users | Must | Implemented | Status reflected in user list and counted as blocked on dashboard |
 | ADM-05 | Manage messages, reports and content from one area | Must | Implemented | Controllers present for each entity in Admin area |
 | ADM-06 | Audit trail of administrative actions | Should | Proposed | Who/what/when recorded for role, status and delete actions |
+
+---
+
+### 7.9 CRUD operation catalogue (as implemented — 2026-12-11)
+
+This catalogue records the **current** Create/Read/Update/Delete behaviour verified against the codebase; it is a documentation-only change (CR-001) and does not alter behaviour. Gap markers (`RSK-09`…`RSK-13`) are tracked in Section 13. "Mediated" means the action follows the standard chain below. The Account row was re-verified on 2026-12-12: earlier claims that anonymous registration was blocked and that the success path hit an unmapped Razor Page were incorrect and have been removed.
+
+**Standard request chain for every mediated CRUD operation:**
+1. Controller binds the web model (Mapster where used) and stamps `CreatedAt`/`UpdatedAt` from `IServerTime`.
+2. Where uniqueness matters, the controller first sends an existence query (`*ExistCheckQuery`, `CheckLibraryQuery`).
+3. Controller sends an `ICommand<TResult>` or `IQuery<TResult>` via `IMediator.SendCommandAsync` / `SendQueryAsync` (Cortex.Mediator, scanned from `Program` + `BlogPostAddCommand`).
+4. Handler maps to a domain entity, assigns `IdentityGenerator.NewSequentialGuid()` for new aggregates, calls the repository on `IApplicationUnitOfWork`, then `SaveAsync(ct)` — except `BlogSiteActiveCommandHandler` / `BlogSiteDeleteCommandHanlder`, whose repository methods save themselves.
+5. Controller returns a `View`, a DataTables payload (`recordsTotal`, `recordsFiltered`, `data`), `{ data, hasMore }`, or a JSON status, and sets `TempData["ResponseMessage"]` (`ResponseModel`) before redirecting; failures are logged with `ILogger`.
+6. Access is controlled by `[Authorize(Roles = …)]` on the controller; public discovery and the comment/report endpoints are anonymous.
+
+#### 7.9.1 Account / `ApplicationUser` — AUTH-01/02/07, ADM-03/04
+
+| Operation | Step-by-step chain | Access | Result / persistence | Evidence / gap |
+|---|---|---|---|---|
+| **Create** | 1. GET `/Account/Register` renders the form. 2. POST `Account/Register` validates name/DOB/email/password → `UserManager.CreateAsync` → `AddToRoleAsync(user, "Reader")` → confirmation token generated (sender commented out) → `SignInAsync` → `LocalRedirect("~/")`. The unmapped `RegisterConfirmation` branch is not taken because `RequireConfirmedAccount` is false by default. | Anonymous — no `[Authorize]` on the controller and no global filter; verified by `AuthIntegrationTests.Register_AssignsReaderRole` (302 + `Reader` role) | Identity user + `Reader` role; signed in | `src/BlogSite.Web/Controllers/AccountController.cs:43-111`; `Test/Blog.Application.Tests/IntegrationTests/AuthIntegrationTests.cs:26-57` |
+| **Read** | No profile-edit page (views link to `/Account/Manage`, which is not mapped). Admin list: `GetUserData` / `GetBlockedUserData` → `GetAllUsersByPagingQuery` / `GetAllBlockedUsersQuery`; roles read via `ApplicationUserManager`. | Admin, Support | User rows; roles attached in controller | `Areas/Admin/Controllers/UserManagementController.cs:47-104,144-184`; `Areas/Admin/Controllers/RoleController.cs:24-41` — `GetUserData` returns `Json(model)` instead of the payload (**RSK-10**) |
+| **Update** | `AddUserRole` / `RemoveUserRole` call `UserManager.AddToRoleAsync` / `RemoveFromRoleAsync`; `Block` / `UnBlock` set `LockoutEnd`, `LockoutEnabled`, `IsBlocked` and `UpdateAsync`. | Admin, Support | Identity role/block state | `UserManagementController.cs:106-136,186-290` — AF on Block/UnBlock/AddUserRole, not on `RemoveUserRole`; AddUserRole flash text says "removed role" |
+| **Delete** | **None.** No user-deletion endpoint; blocking is the reversible equivalent. | Admin, Support | Account retained, `IsBlocked = true` | `UserManagementController.cs:106-136` |
+
+#### 7.9.2 Blog site / `Blogsite` — BLOG-01…06, AUTH-05
+
+| Operation | Step-by-step chain | Access | Result / persistence | Evidence / gap |
+|---|---|---|---|---|
+| **Create** | 1. GET `/blog/start-own-blog` shows the form (or redirects to management/restricted if `HasBlog`). 2. POST `Blogger/Blog/Create` → `BlogSiteAddCommand` → `BlogSiteAddCommandHandler` generates slug `${Name}-${Id}` via Slugify and `SaveAsync`. 3. Controller sets `HasBlog = true`, adds the `Blogger` role, and refreshes sign-in. | Reader | Blog row (unique slug); reader promoted without losing `Reader` | `Areas/Blogger/Controllers/BlogController.cs:35-108`; `Features/BlogSites/Commands/BlogSiteAddCommandHandler.cs:29-36` |
+| **Read** | Public: `/blog-list` → `GetBlogSiteByStatusQuery(Active)` + `GetTagsByStatusQuery`; `/blog/{slug}` and `/blog/{slug}/about` → `GetBlogSiteBySlugQuery` (+ categories and used tags on detail). Owner: `GetBlogSiteByUserQuery` for `BlogManagement/Index` and `Blog/Update`. Admin: `GetBlogSiteData` → `GetAllBlogSitesQuery`; `GetBlogSiteRestrictedData` → `GetRestrictedBlogSitesQuery`. | Anonymous / Blogger / Admin, Support | Views, DTOs and DataTables JSON | `Areas/Reader/Controllers/HomeController.cs:27-121`; `Areas/Blogger/Controllers/BlogManagementController.cs:31-64`; `Areas/Admin/Controllers/BlogSiteController.cs:92-130,197-237` — paging/sort arguments swapped (**RSK-09**) and restricted endpoint returns `Json(model)` (**RSK-10**); `BlogSiteAbout` has no null guard |
+| **Update** | Blogger `Blog/Update()` → `GetBlogSiteByUserQuery`; POST → `BlogSiteUpdateCommand` (slug regenerated). Admin `BlogSite/Update(id)` → `GetBlogSiteQuery` with `NotFound()`; POST → same command. | Blogger; Admin, Support | Updated row + `UpdatedAt` | `Areas/Blogger/Controllers/BlogController.cs:110-184`; `Areas/Admin/Controllers/BlogSiteController.cs:36-90`; `Features/BlogSites/Commands/BlogSiteUpdateCommandHandler.cs:29-35` |
+| **Delete / status** | Admin `Delete(id)` → `BlogSiteDeleteCommand` → `BlogSiteRepository.DeleteAsync`: site + posts + categories set `Inactive`, inactive categories physically removed. `Active(id)` → `BlogSiteActiveCommand` → `ActiveAsync`: site, posts and categories restored to `Active`. | Admin, Support | Cascade status change; site remains in DB | `Areas/Admin/Controllers/BlogSiteController.cs:133-190`; `src/BlogSite.Infrastructure/Data/Repositories/BlogSiteRepository.cs:23-98` — this is the only true soft-delete cascade; PRD BLOG-06's "Restrict/deletion error" wording does not match the implementation |
+
+#### 7.9.3 Blog post / `BlogPost` — POST-01…06
+
+| Operation | Step-by-step chain | Access | Result / persistence | Evidence / gap |
+|---|---|---|---|---|
+| **Create** | 1. GET `Blogger/Post/Create` → EditorJS form. 2. POST → `GetBlogSiteByUserQuery` resolves the author's blog → `SaveImageFile` writes to `wwwroot/uploads/blogPost` → `BlogPostAddCommand` → handler assigns sequential GUID and creates `BlogPostCategory` / `BlogPostTag` joins → `SaveAsync`. | Blogger | New post; `Draft` or `Publish` | `Areas/Blogger/Controllers/PostController.cs:43-98`; `Features/BlogPosts/Commands/BlogPostAddCommandHandler.cs:26-46` — no file type/size validation (RSK-08) |
+| **Read** | Owner list: `GetPostData` → `GetAllBlogPostsQuery` scoped by `BlogSiteId`. Admin: `GetBlogsData` → `GetBlogPostsAdminQuery`; `GetBlogsDataAdvanceSearch` → `GetBlogPostsAdvanceSearchQuery` (stored procedure `GetBlogPostSp`, out-params `Total`/`TotalDisplay`). Public: `/blog/{slug}/post/{id}`, `/blog/post/{id}` → `GetPublicBlogPostGetWithTagQuery` (active tags + approved comments); feeds → `GetPublicBlogPosts*Query` with `PageSize = 5` and `HasMore`. | Blogger / Admin, Support / Anonymous | DataTables JSON or `PublicBlogPostDto` | `Areas/Blogger/Controllers/PostController.cs:101-145`; `Areas/Admin/Controllers/BlogPostController.cs:40-80,217-256`; `Areas/Reader/Controllers/HomeController.cs:49-298` — stored procedure is not in the repo (§14, P-01) |
+| **Update** | GET `Update(id)` → `GetBlogPostQuery` + category/tag projections; POST → optional new thumbnail via `SaveImageFile`, `BlogPostUpdateCommand` clears and recreates joins preserving original `CreatedAt`, `UpdatedAt` stamped. | Blogger / Admin, Support | Post + replaced relations | `Areas/Blogger/Controllers/PostController.cs:148-216`; `Areas/Admin/Controllers/BlogPostController.cs:82-176`; `Features/BlogPosts/Commands/BlogPostUpdateCommandHandler.cs:24-47` — no owner check on Blogger actions (**RSK-12**) |
+| **Delete** | POST `Delete(id)` → `BlogPostDeleteCommand` → loads entity, sets `Status.Inactive`, calls `RemoveAsync` + `SaveAsync`, returns the id. | Blogger / Admin, Support | EF marks the entity `Deleted`, so the row is physically removed despite the `Status` assignment | `Areas/Blogger/Controllers/PostController.cs:218-246`; `Areas/Admin/Controllers/BlogPostController.cs:178-210`; `Features/BlogPosts/Commands/BlogPostDeleteCommandHandler.cs:17-25` — see RSK-13 |
+
+#### 7.9.4 Category / `Category` — TAX-01/03/04
+
+| Operation | Step-by-step chain | Access | Result / persistence | Evidence / gap |
+|---|---|---|---|---|
+| **Create** | Blogger: POST `Category/Create` → `GetBlogSiteByUserQuery` scopes the blog → `CategoryExistCheckQuery` → `CategoryAddCommand`. Select2 inline: `Select2Create` returns `{ id, text }` (**no AF**). Admin: `Select2Create` with AF. | Blogger / Admin, Support | Category scoped to blog; unique `(Name, BlogsiteId)` among active rows | `Areas/Blogger/Controllers/CategoryController.cs:46-115,320-372`; `Areas/Admin/Controllers/CategoryController.cs:222-255`; `Features/Categories/Commands/CategoryAddCommandHandler.cs:21-23` |
+| **Read** | Blogger `GetCategoryData` scoped to own blog; Admin `GetCategoryData` platform-wide; `GetCategorySearchData` for pickers; public blog page uses `GetCategoriesByBlogSiteIdQuery`. | Blogger / Admin, Support / Anonymous | DataTables JSON / `CategoryDto` with post counts | `Areas/Blogger/Controllers/CategoryController.cs:206-251,284-317`; `Areas/Admin/Controllers/CategoryController.cs:37-73,199-220` |
+| **Update** | GET `Update(id)` → `GetCategoryQuery`; POST → `CategoryExistCheckQuery` (excluding current id) → `CategoryUpdateCommand`, preserving `BlogsiteId`. | Blogger / Admin, Support | Updated name, stamped timestamp | `Areas/Blogger/Controllers/CategoryController.cs:118-203`; `Areas/Admin/Controllers/CategoryController.cs:105-197` — Blogger GET has no null guard; no owner check (RSK-12); Blogger delete flash uses `Danger` for success |
+| **Delete** | POST `Delete(id)` → `CategoryDeleteCommand` → sets `Status.Inactive`, `RemoveAsync`, `SaveAsync`. | Blogger / Admin, Support | EF issues a physical delete despite `Status` (RSK-13) | `Areas/Blogger/Controllers/CategoryController.cs:253-282`; `Areas/Admin/Controllers/CategoryController.cs:75-103`; `Features/Categories/Commands/CategoryDeleteCommandHandler.cs:17-22` |
+
+#### 7.9.5 Tag / `Tag` — TAX-02/03/04/05
+
+| Operation | Step-by-step chain | Access | Result / persistence | Evidence / gap |
+|---|---|---|---|---|
+| **Create** | Blogger `Tag/Create` and Admin `Tag/Create` / `Select2Create` → `TagExistCheckQuery` → `TagAddCommand`. JSON variant returns `{ id, text }`. | Blogger / Admin, Support | Tag globally unique among active rows | `Areas/Blogger/Controllers/TagController.cs:28-63` (**no AF**); `Areas/Admin/Controllers/TagController.cs:78-134,283-320` |
+| **Read** | Admin `GetTagData` → `GetTagsQuery`; `GetTagSearchData` → `TagSearchQuery`; public `/blog-list` → `GetTagsByStatusQuery`; blog page → `GetTagsUsedInBlogPostUnderBlogSiteQuery`. | Admin, Support / Anonymous | DataTables JSON, picker JSON, `TagDto` | `Areas/Admin/Controllers/TagController.cs:35-71,260-281`; `Areas/Reader/Controllers/HomeController.cs:35-43,62-63` — `Blogger/TagController.Index()` has no matching view |
+| **Update** | Admin only: GET `Update(id)` → `TagGetQuery` with null guard; POST → `TagExistCheckQuery` → `TagUpdateCommand`. No Blogger update action. | Admin, Support | Updated tag | `Areas/Admin/Controllers/TagController.cs:137-227` — `TagUpdateCommandHandler` maps a **new** `Tag` and calls `EditAsync` instead of mapping onto the tracked entity; `TagExistCheckQuery.Id` is nullable but compared to `Guid.Empty` |
+| **Delete** | Admin POST `Delete(id)` → `TagDeleteCommand` → `Status.Inactive` + `RemoveAsync` + `SaveAsync`. | Admin, Support | EF issues a physical delete despite `Status` (RSK-13) | `Areas/Admin/Controllers/TagController.cs:230-258`; `Features/Tags/Commands/TagDeleteCommandHandler.cs:16-26` |
+
+#### 7.9.6 Comment / `Comment` — COM-01…03
+
+| Operation | Step-by-step chain | Access | Result / persistence | Evidence / gap |
+|---|---|---|---|---|
+| **Create** | POST `Reader/Comment/Create` with AF → `AddCommentCommand` → handler assigns sequential GUID and `BlogsiteId`; `Status` defaults to `Inactive` (pending). `ParentCommentId` is accepted by the command but no endpoint/view submits it. | Anonymous / Reader | Stored pending comment | `Areas/Reader/Controllers/CommentController.cs:21-42`; `Features/Comments/Commands/AddCommentCommandHandler.cs:19-24` — threaded replies are UI-only (**RSK-13**); no anti-spam (COM-04 Proposed) |
+| **Read** | Public post detail uses `GetPublicBlogPostGetWithTagQuery`, returning only active comments ordered by date; Blogger `GetCommentData` → `GetCommentsForBlogSiteManagerQuery` scoped to the owner's blog. | Anonymous / Blogger | Comment lists | `Areas/Reader/Controllers/HomeController.cs:98-107,261-270`; `Areas/Blogger/Controllers/CommentController.cs:40-85` |
+| **Update (moderate)** | POST `Blogger/Comment/ApproveComment(id)` → `CommentApproveCommand` → `Status.Active` + `EditAsync` + `SaveAsync`; returns `Ok()` / `StatusCode(500)`. | Blogger | Comment becomes publicly visible | `Areas/Blogger/Controllers/CommentController.cs:120-151`; `Features/Comments/Commands/CommentApproveCommandHandler.cs:18-23` — no AF |
+| **Delete** | POST `Blogger/Comment/Delete(id)` with AF → `CommentDeleteCommand` → `RemoveAsync(x => x.Id == id)` + `SaveAsync`. | Blogger | Hard delete by predicate | `Areas/Blogger/Controllers/CommentController.cs:88-117`; `Features/Comments/Commands/CommentDeleteCommandHandler.cs:17-20` — no owner check on id (RSK-12) |
+
+#### 7.9.7 Report / `Report` — ENG-03/04
+
+| Operation | Step-by-step chain | Access | Result / persistence | Evidence / gap |
+|---|---|---|---|---|
+| **Create** | POST `Reader/Report/Create` → `AddReportCommand` → handler maps, assigns sequential GUID, `SaveAsync`; text ≤ 1000. | Anonymous / Reader | Stored report, `Status.Active` | `Areas/Reader/Controllers/ReportController.cs:21-41` — **no AF** (RSK-12) |
+| **Read** | Admin `GetReportData` → `GetReportsAdminQuery` → DataTables payload with report text, post title, blog name and date. | Admin, Support | DataTables JSON | `Areas/Admin/Controllers/ReportController.cs:33-71` |
+| **Update** | **None** — reports are resolved by deletion only. | — | — | — |
+| **Delete** | POST `Admin/Report/Delete(id)` with AF → `ReportDeleteCommand` → `Status.Inactive` + `RemoveAsync` + `SaveAsync`. | Admin, Support | EF issues a physical delete despite `Status` (RSK-13) | `Areas/Admin/Controllers/ReportController.cs:74-101`; `Features/Reports/Commands/ReportDeleteCommandHandler.cs:15-24` |
+
+#### 7.9.8 Message / `Message` — ENG-05
+
+| Operation | Step-by-step chain | Access | Result / persistence | Evidence / gap |
+|---|---|---|---|---|
+| **Create** | Reader `Support/Create` (AF) and Admin `Message/Create` (no AF) → `MessageAddCommand`; sender id is taken from `UserManager.GetUserAsync(User)`, `RecipientId` comes from the posted model. | Reader / Admin, Support | Stored message | `Areas/Reader/Controllers/SupportController.cs:27-51`; `Areas/Admin/Controllers/MessageController.cs:28-51` |
+| **Read** | Reader `Support/GetUserMessages` derives the user from `ClaimsPrincipal` → `GetUserMessagesQuery`; staff `Admin/Message/GetUserMessagesAsync(userId)` accepts an explicit id. | Reader / Admin, Support | Conversation JSON | `Areas/Reader/Controllers/SupportController.cs:54-73`; `Areas/Admin/Controllers/MessageController.cs:53-67` — reader endpoint has no AF; chat.js still posts an ignored `userId` |
+| **Update / Delete** | **None** — conversations are append-only. | — | — | — |
+
+#### 7.9.9 Library / `Library` — ENG-01/02
+
+| Operation | Step-by-step chain | Access | Result / persistence | Evidence / gap |
+|---|---|---|---|---|
+| **Create** | POST `Reader/Library/Create` → `CheckLibraryQuery` de-duplicates → `AddLibraryCommand` + `SaveAsync`; unique `(ApplicationUserId, BlogPostId)` index is the backstop. | Reader | Saved post | `Areas/Reader/Controllers/LibraryController.cs:56-83` — **no AF** (RSK-12) |
+| **Read** | GET `/user/library` → `GetLibraryQuery` for the signed-in user → list of `{ Id, Title }`. | Reader | View model | `Areas/Reader/Controllers/LibraryController.cs:29-54` |
+| **Update** | **None** — membership is add/remove only. | — | — | — |
+| **Delete** | POST `Reader/Library/Delete(blogpostId)` → `DeleteLibraryCommand` built from the authenticated user id; handler returns `Guid.Empty` when no row exists (no-op second delete). | Reader | Row removed; second delete is a no-op | `Areas/Reader/Controllers/LibraryController.cs:85-108`; `Features/Librarys/Commands/DeleteLibraryCommandHandler.cs:17-27` — no AF |
+
+#### 7.9.10 Post–category / post–tag join entities — POST-01/03
+
+No standalone CRUD endpoints. `BlogPostCategory` and `BlogPostTag` have composite keys and cascade delete; their rows are created by `BlogPostAddCommandHandler` and cleared/recreated by `BlogPostUpdateCommandHandler`. See §9 and `src/BlogSite.Infrastructure/Data/ApplicationDbContext.cs:136-171`.
+
+#### 7.9.11 Roles and administrative read models — ADM-01/03/05
+
+`Admin/Role/Index` is read-only: `RoleManager.Roles` plus `UserManager.GetUsersInRoleAsync` counts; there is no role create/update/delete UI. Role membership is changed only through the `UserManagement` endpoints in §7.9.1. `Admin/Dashboard/Index` executes six count queries (`GetTotalBlogPostAdminQuery`, `GetTotalCategoriesAdminQuery`, `GetTotalTagsAdminQuery`, `GetTotalCommentsAdminQuery`, `GetTotalBlogSiteAdminQuery`, `GetTotalUserAdminQuery`) and still renders a partially filled model if a query fails (`Areas/Admin/Controllers/DashboardController.cs:22-48`).
 
 ---
 
@@ -346,6 +452,8 @@ Targets below are **proposed** and must be validated in R1–R3; they are not cl
 | `Library` | Guid | `ApplicationUserId`, `BlogPostId` (unique pair), `Status`, CreatedAt |
 
 Enums: `Status` (Active/Inactive-style soft delete), `BlogStatus` (Draft/Publish), `UserType` (Blogger/Reader/Admin/Support). IDs use `IdentityGenerator.NewSequentialGuid()`. Schema evolves only through EF Core migrations in `src/BlogSite.Infrastructure/Data/Migrations`.
+
+**Delete semantics as implemented (2026-12-11):** only `BlogSiteRepository.DeleteAsync` is a genuine soft-delete cascade (site, posts and categories become `Inactive`; already-inactive categories are physically removed; `ActiveAsync` restores them). `BlogPostDeleteCommandHandler`, `CategoryDeleteCommandHandler`, `TagDeleteCommandHandler` and `ReportDeleteCommandHandler` set `Status = Inactive` and then call `RemoveAsync`, which marks the tracked entity `Deleted`; EF Core therefore issues a physical `DELETE`. `CommentDeleteCommandHandler` hard-deletes by predicate and `Library` deletion removes the row outright. This divergence is tracked as RSK-13 and detailed in §7.9.
 
 ---
 
@@ -425,11 +533,17 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 | RSK-06 | No CI/CD pipeline or deployment runbook in repository | Medium / Medium | Implement pipeline and runbook in R3 | Operations |
 | RSK-07 | Comment text validation message (≥5) disagrees with `MinimumLength = 2` | Low / Low | Align model validation and copy | Developer |
 | RSK-08 | Local file uploads have no type/size limits | Medium / Medium | Implement POST-07 validation before production | Developer |
+| RSK-09 | `GetAllBlogSitesQueryHandler` passes paging/sort arguments in the wrong order; its test mirrors the swap | Medium / Medium | Correct the handler call order, fix the test to assert the real order, and verify the admin list with an HTTP test | Developer |
+| RSK-10 | `UserManagement.GetUserData` and `Admin/BlogSite.GetBlogSiteRestrictedData` return `Json(model)` instead of the projected DataTables payload | Medium / Medium | Return the built payload and add HTTP tests for both endpoints | Developer |
+| RSK-11 | With no return URL, `Logout` redirects back to `Logout`; the authorization challenge then lands the user on Login instead of Home | Medium / Low | Redirect to Home (or the supplied safe local URL) when `returnUrl` is null; cover with an HTTP test | Developer |
+| RSK-12 | Anti-forgery is inconsistent and Blogger update/delete actions do not verify post/category/comment ownership | High / High | Add a global anti-forgery convention or decorate all mutating POSTs; scope commands by the caller's blog; add role-matrix and cross-user tests | Security / Ops |
+| RSK-13 | Several "soft delete" handlers set `Status.Inactive` then call `RemoveAsync`, producing a physical delete; `ParentCommentId` replies are client-side only | Medium / Medium | Decide and implement consistent delete semantics; persist replies through an endpoint; align §9 with the implementation | Developer |
 
 **Risk status (2026-12-10, after implementation phases):**
 - **Resolved:** RSK-02 (lockout enforced + integration test), RSK-03 (integration tests in the existing test project + CI), RSK-04 (404 guards + nullable contracts), RSK-05 (promotion adds Blogger without removing Reader; covered by test), RSK-06 (CI workflow added; deployment runbook still to be written by Operations), RSK-07 (validation copy aligned).
 - **Resolved:** RSK-01 — credentials removed from source, secret setup documented, and the shared SQL password rotated (P-05). Re-check any other local applications that used the old password.
 - **Open:** RSK-08 — uploaded image type/size validation (POST-07) is still proposed.
+- **Open (found 2026-12-11 during the CRUD catalogue review, §7.9):** RSK-09 — swapped paging/sort arguments in the admin blog-site list; RSK-10 — two admin JSON list endpoints return the raw request model; RSK-11 — logout redirect defect; RSK-12 — inconsistent anti-forgery and missing ownership checks; RSK-13 — delete semantics and client-only comment replies. All five are documented as-is in §7.9 and affect the FR statuses marked **Partial** in Section 7.
 - **Newly found and fixed during testing:** add-command handlers did not persist `BlogSiteId` into the entities' `BlogsiteId` (blog posts, categories and comments), causing FK constraint violations on insert; `ApplicationUnitOfWork` called a relational-only API eagerly. All fixed and covered by integration tests.
 
 **Assumptions:** SQL Server is available; single-tenant deployment; one blog per author; roles are seeded at deployment; English-language UI for this release.
@@ -467,6 +581,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 | NFR-05 | `src/BlogSite.Infrastructure/Data/ApplicationDbContext.cs`; `Data/Migrations/**`; `Features/*/Commands/*Handler.cs` |
 | NFR-07/08 | `src/BlogSite.Web/Program.cs`; `src/BlogSite.Web/BlogSiteWebApplicationFactory.cs`; `Test/Blog.Application.Tests/**` (including `IntegrationTests/`); `.github/workflows/ci.yml` |
 | Implementation tracking | `docs/IMPLEMENTATION_PLAN.md` — P-01…P-27 status, evidence, commit history |
+| CRUD operation catalogue (§7.9) | `src/BlogSite.Web/Controllers/**`; `src/BlogSite.Web/Areas/{Admin,Blogger,Reader}/Controllers/**`; `src/BlogSite.Application/Features/**/{Commands,Queries}/**`; `src/BlogSite.Infrastructure/Data/Repositories/**`; `src/BlogSite.Infrastructure/Data/ApplicationDbContext.cs` |
 
 ---
 
@@ -480,7 +595,8 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 | P-06…P-27 (security, null-safety, data layer, tests, CI) | Done |
 | Automated verification | `dotnet build BlogSite.slnx` → 0 errors / 212 warnings (down from 230); `dotnet test BlogSite.slnx` → 51 passed / 0 failed in the single test project |
 | CI | `.github/workflows/ci.yml` runs restore/build/test on push and PR |
-| Remaining product work | POST-07 image upload validation, AUTH-04 email confirmation, NFR targets, and open questions §14 |
+| CRUD catalogue | Added 2026-12-11 as CR-001 (documentation-only); Account row re-verified and corrected 2026-12-12; all CRUD operations documented in §7.9; RSK-09…RSK-13 open |
+| Remaining product work | POST-07 image upload validation, AUTH-04 email confirmation, NFR targets, RSK-09…RSK-13, and open questions §14 |
 
 All phases were executed as small, individually committed changes; the authoritative per-phase evidence and commit trail are in `docs/IMPLEMENTATION_PLAN.md`.
 
