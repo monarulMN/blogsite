@@ -182,21 +182,17 @@ namespace BlogSite.Web.Controllers
         }
 
         [Authorize]
-
         public async Task<IActionResult> Logout(string returnUrl = null)
         {
             await _signInManager.SignOutAsync();
             _logger.LogInformation("User logged out.");
-            if (returnUrl != null)
-            {
+
+            // Redirect with a new request so the browser drops the authentication cookie.
+            // Only local URLs are honoured; every other value falls back to Home.
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return LocalRedirect(returnUrl);
-            }
-            else
-            {
-                // This needs to be a redirect so that the browser performs a new
-                // request and the identity for the user gets updated.
-                return RedirectToAction();
-            }
+
+            return RedirectToAction("Index", "Home");
         }
 
         public async Task<IActionResult> AccessDenied()

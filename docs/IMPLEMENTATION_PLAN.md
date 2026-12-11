@@ -3,11 +3,11 @@
 **Rule:** one phase = one tiny change = one commit = green `dotnet test BlogSite.slnx`.
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
-**Last verified:** 2026-12-10 against current working tree.
-**Verification:** clean build = 0 errors / **212 warnings** (baseline was 230 before P-01); tests = **51 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 9 integration); git = `main` in sync with `origin/main` before each phase.
+**Last verified:** 2026-12-12 against the working tree (CR-003).
+**Verification:** clean build = 0 errors / **212 warnings** (baseline was 230 before P-01); tests = **52 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 10 integration); branch `fix/AUTH-02-logout-redirect` created for P-28, not pushed.
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count (final):** DONE 27 · PARTIAL 0 · NOT DONE 0 — all phases complete.
+**Count (final):** DONE 28 · PARTIAL 0 · NOT DONE 0 — all phases complete.
 
 ## Index
 
@@ -40,6 +40,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-25 | Content/comment/library/message integration tests | 30 min | ✅ DONE |
 | P-26 | CI workflow for build + test | 20 min | ✅ DONE |
 | P-27 | Final PRD traceability + DoD check | 10 min | ✅ DONE |
+| P-28 | Fix logout redirect (AUTH-02 / RSK-11) | 20 min | ✅ DONE |
 
 ---
 
@@ -178,6 +179,11 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - **Evidence:** `docs/PRD.md` updated with test/CI evidence (§2.5), configuration status (§10.5), risk status (§13), resolved SP decision (§14), traceability rows (§15) and a new implementation-status section (§16). Every phase P-01…P-27 (except deferred P-05) has its own commit and passing verification recorded above.
 - [x] PRD statuses, traceability and DoD check complete.
 - **Verify:** clean build 0 errors / 212 warnings; 49 tests passing; CI workflow present.
+
+### P-28 — Fix logout redirect (AUTH-02 / RSK-11) — ✅ DONE
+- **Evidence (2026-12-12):** `AccountController.Logout` now honours only local return URLs via `Url.IsLocalUrl` and otherwise redirects to `Home/Index`; added `AuthIntegrationTests.Logout_WithoutReturnUrl_RedirectsHomeAndClearsSession`, which asserts the 302 target and that the protected action challenges after sign-out. PRD v1.3 / CR-003 restores AUTH-02 to Implemented and resolves RSK-11.
+- [x] Fixed the self-redirect, added HTTP test, updated PRD and traceability.
+- **Verify:** `dotnet test BlogSite.slnx` → 52 passed / 0 failed (42 unit + 10 integration). Commit: see `git log --oneline --grep="fix(account): redirect logout"`.
 
 ---
 

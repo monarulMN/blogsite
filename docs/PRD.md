@@ -4,8 +4,8 @@
 | Field | Value |
 |---|---|
 | **Document ID** | BLOG-PRD-001 |
-| **Version** | 1.2 |
-| **Status** | Baseline + target CRUD process — Ready for stakeholder review |
+| **Version** | 1.3 |
+| **Status** | Baseline + target CRUD process + AUTH-02 fix — Ready for stakeholder review |
 | **Date** | 2026-12-09 |
 | **Last updated** | 2026-12-12 |
 | **Prepared by** | Product / Engineering (documented from the current codebase) |
@@ -22,6 +22,7 @@
 | 1.0 | 2026-12-09 | Engineering | Initial baseline PRD derived from the implemented solution and its tests. |
 | 1.1 | 2026-12-11 (corrected 2026-12-12) | Engineering | Added §7.9 CRUD operation catalogue; recorded RSK-09…RSK-13; marked affected FRs Partial; corrected delete semantics and version/traceability metadata. Documentation-only (CR-001). Account CRUD re-check (2026-12-12) restored AUTH-01 to Implemented and narrowed RSK-11 to the logout redirect only. |
 | 1.2 | 2026-12-12 | Engineering | Rewrote §7.9 as the **target/correct** CRUD process; current deviations are recorded as **Proposed** gaps against RSK-09…RSK-13. Restored BLOG-06 to Implemented with corrected soft-delete criteria. Documentation-only (CR-002). |
+| 1.3 | 2026-12-12 | Engineering | Fixed AUTH-02 / RSK-11 logout redirect in `AccountController`, added an integration test (52 passing), restored AUTH-02 to Implemented, and recorded the change as CR-003. |
 
 ### Approval / sign-off
 
@@ -121,7 +122,7 @@ This section defines *how* requirements are managed on this project. It applies 
 - [ ] Code reviewed and merged; release notes updated.
 
 ### 2.5 Validation and acceptance
-- **Automated:** `dotnet test BlogSite.slnx` must be green. As of 2026-12-10 this means **51 passing tests in the single `Test/Blog.Application.Tests` project** (42 unit + 9 HTTP/service-level integration tests under `IntegrationTests/`). The `WebApplicationFactory` fixture lives in the matching web project at `src/BlogSite.Web/BlogSiteWebApplicationFactory.cs` and uses EF Core InMemory. CI runs restore/build/test on every push and PR (`.github/workflows/ci.yml`).
+- **Automated:** `dotnet test BlogSite.slnx` must be green. As of 2026-12-12 this means **52 passing tests in the single `Test/Blog.Application.Tests` project** (42 unit + 10 HTTP/service-level integration tests under `IntegrationTests/`). The `WebApplicationFactory` fixture lives in the matching web project at `src/BlogSite.Web/BlogSiteWebApplicationFactory.cs` and uses EF Core InMemory. CI runs restore/build/test on every push and PR (`.github/workflows/ci.yml`).
 - **UAT:** Each journey in Section 6 has a corresponding manual script with steps, expected result, and sign-off fields. QA records pass/fail against the acceptance criteria in Section 7.
 - **Security gate:** Verify role authorization attributes, anti-forgery tokens on POSTs, and that no connection strings or secrets are committed (see RSK-01).
 
@@ -131,6 +132,8 @@ Any change to an approved requirement is raised as a **Change Request** containi
 **CR-001 (2026-12-11, corrected 2026-12-12, documentation-only, pending sign-off).** Affected: AUTH-02, BLOG-04, BLOG-06, POST-03, TAX-01, COM-02, ADM-02, NFR-02; new risks RSK-09…RSK-13; Sections 7.9, 9, 13, 15, 16. AUTH-01 was initially marked Partial in error and has been restored to Implemented. Reason: the approved baseline conflated "implemented" with "correct"; a full CRUD review found documented gaps. A 2026-12-12 Account re-check removed the incorrect registration/2FA gap claims and narrowed RSK-11 to the logout redirect. Impact: no code, scope, time or cost change; status values now reflect code as-is; verification is unchanged (51 passing tests). Requester: Engineering. Approvers: Product Owner / Engineering Lead (signature table above).
 
 **CR-002 (2026-12-12, documentation-only, pending sign-off).** Affected: §7.9 (all 11 sub-sections), BLOG-06, §13 risk status, §15 traceability, §16. Reason: §7.9 in v1.1 described the current behaviour including its defects; the requirement is to specify the correct target process with the defects listed separately. Impact: no code or behaviour change; the defects remain open and are marked **Proposed**; FR statuses are unchanged except BLOG-06, which now matches its implemented cascade soft delete. Requester: Engineering. Approvers: Product Owner / Engineering Lead (signature table above).
+
+**CR-003 (2026-12-12, behaviour fix, pending sign-off).** Affected: AUTH-02, RSK-11, §7.9.1, §13, §15, §16. Reason: the account-process review confirmed that logout redirected back to itself. Change: `AccountController.Logout` honours only local return URLs via `Url.IsLocalUrl` and otherwise redirects to `Home/Index`; added `Logout_WithoutReturnUrl_RedirectsHomeAndClearsSession`. Impact: logout behaviour only; no schema or configuration change; `dotnet test BlogSite.slnx` → **52 passed / 0 failed** (42 unit + 10 integration). Requester: Engineering. Approvers: Product Owner / Engineering Lead (signature table above).
 
 ---
 
@@ -234,7 +237,7 @@ Status legend: **Implemented** (verified in code) · **Partial** (gap documented
 | ID | Requirement | Priority | Status | Acceptance criteria |
 |---|---|---|---|---|
 | AUTH-01 | Register with first/last name, date of birth, email and password; default to `Reader` role | Must | Implemented | Unique email enforced; password rules applied; user auto-signed-in on success; errors shown on failure. Verified by `AuthIntegrationTests.Register_AssignsReaderRole` — anonymous POST returns 302 and assigns `Reader` |
-| AUTH-02 | Login/logout with optional "remember me" and safe return URL | Must | Partial | Valid credentials sign in; invalid shows error; logout clears session; local redirect only. **Gap:** with no return URL, logout redirects back to the `Logout` action and the subsequent authorization challenge sends the user to Login instead of Home (RSK-11). The 2FA redirect branch is unreachable in this release (no enrolment UI / Razor Pages mapping) and is not a live defect |
+| AUTH-02 | Login/logout with optional "remember me" and safe return URL | Must | Implemented | Valid credentials sign in; invalid shows error; logout clears the session and redirects Home when no safe local return URL is supplied; the 2FA branch is unreachable in this release. Verified by `AuthIntegrationTests.Logout_WithoutReturnUrl_RedirectsHomeAndClearsSession` (RSK-11 resolved) |
 | AUTH-03 | Enforce lockout after repeated failed logins | Should | Partial | Identity options configure 5 attempts / 5 minutes, but `PasswordSignInAsync` currently passes `lockoutOnFailure: false`; must be enabled and tested |
 | AUTH-04 | Email verification before full access | Should | Proposed | Confirmation token generated but no sender is wired and `RequireConfirmedEmail = false`; decision required |
 | AUTH-05 | Promote a Reader to Blogger on creating a blog | Must | Implemented | `BlogController` adds `Blogger` role after successful blog creation; role visible in user roles |
@@ -336,6 +339,7 @@ This catalogue defines the **intended correct process** for every Create/Read/Up
 | Operation | Target process | Access | Expected result | Current gap / status |
 |---|---|---|---|---|
 | **Create** | 1. GET `/Account/Register` renders the form. 2. POST validates name/DOB/email/password → `UserManager.CreateAsync` → `AddToRoleAsync(user, "Reader")` → `SignInAsync` → local redirect. If AUTH-04 is later enabled, redirect to a **mapped** confirmation page. | Anonymous (no global authorize filter) | User + `Reader` role; signed in | **Implemented** — verified by `AuthIntegrationTests.Register_AssignsReaderRole`. Email sender remains Proposed |
+| **Session** | Login uses `PasswordSignInAsync` with lockout; logout signs out and redirects Home unless a safe local return URL is supplied. | Anonymous / Authenticated | Session cleared; user lands on Home | **Implemented** (CR-003; RSK-11 resolved) |
 | **Read** | Map a profile page at `/Account/Manage` (or remove every link to it). Admin `GetUserData` / `GetBlockedUserData` return the built DataTables payload; role cells are encoded as text, not literal HTML. | Owner / Admin, Support | Profile view; correct admin rows | **Proposed:** no Manage page; `GetUserData` returns `Json(model)`; badges render as literal markup (RSK-10) |
 | **Update** | `AddUserRole` / `RemoveUserRole` / `Block` / `UnBlock` validate AF and user existence, then call the Identity managers; flash text matches the action. | Admin, Support | Correct role/block state | **Proposed:** `RemoveUserRole` has no AF; AddUserRole says "removed role"; no null guards (RSK-12) |
 | **Delete** | No user deletion; blocking is the reversible equivalent (`IsBlocked`, `LockoutEnd`) and unblocking restores access. | Admin, Support | Account retained | **Implemented** |
@@ -539,7 +543,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 | RSK-08 | Local file uploads have no type/size limits | Medium / Medium | Implement POST-07 validation before production | Developer |
 | RSK-09 | `GetAllBlogSitesQueryHandler` passes paging/sort arguments in the wrong order; its test mirrors the swap | Medium / Medium | Correct the handler call order, fix the test to assert the real order, and verify the admin list with an HTTP test | Developer |
 | RSK-10 | `UserManagement.GetUserData` and `Admin/BlogSite.GetBlogSiteRestrictedData` return `Json(model)` instead of the projected DataTables payload | Medium / Medium | Return the built payload and add HTTP tests for both endpoints | Developer |
-| RSK-11 | With no return URL, `Logout` redirects back to `Logout`; the authorization challenge then lands the user on Login instead of Home | Medium / Low | Redirect to Home (or the supplied safe local URL) when `returnUrl` is null; cover with an HTTP test | Developer |
+| RSK-11 | With no return URL, `Logout` redirected back to `Logout`; the authorization challenge then landed the user on Login instead of Home | Medium / Low | **Resolved 2026-12-12:** `Logout` validates the return URL with `Url.IsLocalUrl` and falls back to `Home/Index`; HTTP test added (CR-003) | Developer |
 | RSK-12 | Anti-forgery is inconsistent and Blogger update/delete actions do not verify post/category/comment ownership | High / High | Add a global anti-forgery convention or decorate all mutating POSTs; scope commands by the caller's blog; add role-matrix and cross-user tests | Security / Ops |
 | RSK-13 | Several "soft delete" handlers set `Status.Inactive` then call `RemoveAsync`, producing a physical delete; `ParentCommentId` replies are client-side only | Medium / Medium | Decide and implement consistent delete semantics; persist replies through an endpoint; align §9 with the implementation | Developer |
 
@@ -547,8 +551,9 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 - **Resolved:** RSK-02 (lockout enforced + integration test), RSK-03 (integration tests in the existing test project + CI), RSK-04 (404 guards + nullable contracts), RSK-05 (promotion adds Blogger without removing Reader; covered by test), RSK-06 (CI workflow added; deployment runbook still to be written by Operations), RSK-07 (validation copy aligned).
 - **Resolved:** RSK-01 — credentials removed from source, secret setup documented, and the shared SQL password rotated (P-05). Re-check any other local applications that used the old password.
 - **Open:** RSK-08 — uploaded image type/size validation (POST-07) is still proposed.
-- **Open (found 2026-12-11 during the CRUD catalogue review, §7.9):** RSK-09 — swapped paging/sort arguments in the admin blog-site list; RSK-10 — two admin JSON list endpoints return the raw request model; RSK-11 — logout redirect defect; RSK-12 — inconsistent anti-forgery and missing ownership checks; RSK-13 — delete semantics and client-only comment replies. All five affect the FR statuses marked **Partial** in Section 7.
+- **Open (found 2026-12-11 during the CRUD catalogue review, §7.9):** RSK-09 — swapped paging/sort arguments in the admin blog-site list; RSK-10 — two admin JSON list endpoints return the raw request model; RSK-12 — inconsistent anti-forgery and missing ownership checks; RSK-13 — delete semantics and client-only comment replies. All four affect FRs still marked **Partial** in Section 7.
 - **Target process (2026-12-12, CR-002):** §7.9 now specifies the correct process for every operation; each current deviation is marked **Proposed** and remains an open risk until fixed and verified through the Definition of Done (§2.4).
+- **Resolved (2026-12-12, CR-003):** RSK-11 — `Logout` now redirects Home or to a safe local URL; AUTH-02 restored to Implemented; covered by `Logout_WithoutReturnUrl_RedirectsHomeAndClearsSession` (52 tests passing).
 - **Newly found and fixed during testing:** add-command handlers did not persist `BlogSiteId` into the entities' `BlogsiteId` (blog posts, categories and comments), causing FK constraint violations on insert; `ApplicationUnitOfWork` called a relational-only API eagerly. All fixed and covered by integration tests.
 
 **Assumptions:** SQL Server is available; single-tenant deployment; one blog per author; roles are seeded at deployment; English-language UI for this release.
@@ -573,7 +578,7 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 
 | Requirement | Primary source(s) |
 |---|---|
-| AUTH-01/02/07 | `src/BlogSite.Web/Controllers/AccountController.cs`; `src/BlogSite.Web/Models/RegisterModel.cs`; `src/BlogSite.Infrastructure/Extensions/IdentityConfiguration.cs` |
+| AUTH-01/02/07 | `src/BlogSite.Web/Controllers/AccountController.cs`; `src/BlogSite.Web/Models/RegisterModel.cs`; `src/BlogSite.Infrastructure/Extensions/IdentityConfiguration.cs`; `Test/Blog.Application.Tests/IntegrationTests/AuthIntegrationTests.cs` |
 | AUTH-03/04 | `src/BlogSite.Web/Controllers/AccountController.cs`; `src/BlogSite.Infrastructure/Extensions/IdentityConfiguration.cs` |
 | AUTH-05/06 | `src/BlogSite.Web/Areas/Blogger/Controllers/BlogController.cs`; role attributes across `Areas/*/Controllers` |
 | BLOG-01..06 | `src/BlogSite.Application/Features/BlogSites/**`; `src/BlogSite.Infrastructure/Data/Repositories/BlogSiteRepository.cs`; `Areas/Admin/Controllers/BlogSiteController.cs`; `Areas/Blogger/Controllers/BlogController.cs` |
@@ -598,10 +603,11 @@ Controller → build command/query (Mapster where applicable) → `IMediator.Sen
 | P-01…P-04 (contract decision, test fix, secret removal, setup docs) | Done |
 | P-05 (rotate shared SQL `developer` password) | Done — rotated with `sysadmin` rights; new value stored only in user-secrets |
 | P-06…P-27 (security, null-safety, data layer, tests, CI) | Done |
-| Automated verification | `dotnet build BlogSite.slnx` → 0 errors / 212 warnings (down from 230); `dotnet test BlogSite.slnx` → 51 passed / 0 failed in the single test project |
+| Automated verification | `dotnet test BlogSite.slnx` → 52 passed / 0 failed in the single test project (42 unit + 10 integration); build → 0 errors / 212 warnings (recorded baseline) |
 | CI | `.github/workflows/ci.yml` runs restore/build/test on push and PR |
-| CRUD catalogue | §7.9 rewritten 2026-12-12 as the target process (CR-002); current deviations marked **Proposed**; RSK-09…RSK-13 open |
-| Remaining product work | POST-07 image upload validation, AUTH-04 email confirmation, NFR targets, RSK-09…RSK-13, and open questions §14 |
+| CRUD catalogue | §7.9 rewritten 2026-12-12 as the target process (CR-002); current deviations marked **Proposed**; RSK-11 resolved, RSK-09/10/12/13 open |
+| AUTH-02 logout fix | 2026-12-12 (CR-003): `AccountController.Logout` redirects Home or to a safe local URL; HTTP integration test added; AUTH-02 restored to Implemented |
+| Remaining product work | POST-07 image upload validation, AUTH-04 email confirmation, NFR targets, RSK-08/09/10/12/13, and open questions §14 |
 
 All phases were executed as small, individually committed changes; the authoritative per-phase evidence and commit trail are in `docs/IMPLEMENTATION_PLAN.md`.
 

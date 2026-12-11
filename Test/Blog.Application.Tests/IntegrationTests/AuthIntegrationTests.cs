@@ -57,6 +57,51 @@ public class AuthIntegrationTests
     }
 
     [Test]
+    public async Task Logout_WithoutReturnUrl_RedirectsHomeAndClearsSession()
+    {
+        const string password = "Passw0rd!";
+        var email = $"logout-{Guid.NewGuid():N}@example.com";
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                FirstName = "Logout",
+                LastName = "Test"
+            };
+            (await userManager.CreateAsync(user, password)).Succeeded.ShouldBeTrue();
+        }
+
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false
+        });
+
+        var loginToken = await GetAntiforgeryToken(client, "/Account/Login");
+        var loginForm = new Dictionary<string, string>
+        {
+            ["Email"] = email,
+            ["Password"] = password,
+            ["__RequestVerificationToken"] = loginToken
+        };
+        var loginResponse = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(loginForm));
+        loginResponse.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+
+        var logoutResponse = await client.GetAsync("/Account/Logout");
+        logoutResponse.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        logoutResponse.Headers.Location!.ToString().ShouldBe("/");
+
+        // The protected logout action now challenges, proving the session was cleared.
+        var challenged = await client.GetAsync("/Account/Logout");
+        challenged.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        challenged.Headers.Location!.ToString().ShouldContain("/Account/Login");
+    }
+
+    [Test]
     public async Task Login_AfterFiveFailures_LocksAccount()
     {
         const string password = "Passw0rd!";
