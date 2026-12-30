@@ -3,11 +3,11 @@
 **Rule:** one phase = one tiny change = one commit = green `dotnet test BlogSite.slnx`.
 Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 
-**Last verified:** 2026-12-12 against the working tree (CR-005).
-**Verification:** clean build = 0 errors / **212 warnings** (baseline was 230 before P-01); tests = **55 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 13 integration); `fix/AUTH-02-logout-redirect` pushed, profile work on `feature/AUTH-07-profile-page` (navigation fix commit local).
+**Last verified:** 2026-12-30 against the working tree (P-31).
+**Verification:** clean build = 0 errors / **185 warnings** (baseline was 212 after P-27, 230 before P-01); tests = **55 passed, 0 failed** in the single `Blog.Application.Tests` project (42 unit + 13 integration); `dotnet list package --vulnerable` reports no vulnerable packages; `fix/AUTH-02-logout-redirect` pushed, profile work on `feature/AUTH-07-profile-page` (P-31 dependency update commit local).
 
 **Status legend:** ✅ DONE · ◐ PARTIAL · ⬜ NOT DONE
-**Count (final):** DONE 30 · PARTIAL 0 · NOT DONE 0 — all phases complete.
+**Count (final):** DONE 31 · PARTIAL 0 · NOT DONE 0 — all phases complete.
 
 ## Index
 
@@ -43,6 +43,7 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 | P-28 | Fix logout redirect (AUTH-02 / RSK-11) | 20 min | ✅ DONE |
 | P-29 | Add profile page (AUTH-07) | 30 min | ✅ DONE |
 | P-30 | Fix profile navigation links | 15 min | ✅ DONE |
+| P-31 | Update NuGet packages to latest net10-compatible versions | 20 min | ✅ DONE |
 
 ---
 
@@ -196,6 +197,12 @@ Never combine two phases in one commit. Each phase is ≤ 30 minutes.
 - **Evidence (2026-12-12):** `Views/Shared/_NavbarPartial.cshtml` and `Views/Shared/_LoginPartial.cshtml` no longer target unmapped Identity Razor Pages; Profile, Login, Register and Logout now use MVC `asp-controller`/`asp-action`, with Logout posted with anti-forgery. Added `RootNavbar_ForSignedInUser_LinksToProfilePage`. PRD v1.5 / CR-005 records the change.
 - [x] All profile/navigation links resolve to the MVC account actions.
 - **Verify:** `dotnet test BlogSite.slnx` → 55 passed / 0 failed (42 unit + 13 integration). Commit: see `git log --oneline --grep="fix(account): point navigation at MVC account actions"`.
+
+### P-31 — Update NuGet packages to latest net10-compatible versions — ✅ DONE
+- **Decision (2026-12-30):** stay on `net10.0`; the 11.0.1 Microsoft ASP.NET Core / EF Core packages require `net11.0`, so those are pinned to the latest .NET 10 patch (`10.0.16`) and all other packages are at their latest stable net10-compatible versions. The 11.0.1 upgrades remain deferred until a future .NET 11 retarget (including `.github/workflows/ci.yml`).
+- **Evidence:** 4 `.csproj` files updated — Application: Mapster `10.0.13→10.0.16`, Slugify.Core `5.1.1→5.2.0`; Infrastructure: Identity.EntityFrameworkCore / Identity.UI / EF.SqlServer `10.0.12→10.0.16` (also resolves the pre-existing NU1605 downgrade conflict from `Identity.UI 11.0.1`); Web: Mvc.Testing `10.0.15→10.0.16`, EF.InMemory `10.0.2→10.0.16`, Diagnostics.EntityFrameworkCore / Identity.* / EF.SqlServer / EF.Design `10.0.12→10.0.16`, NuGet.Protocol `7.9.0→8.0.1`, plus explicit `System.Text.Json 11.0.1` to lift a vulnerable transitive `11.0.0`; Tests: Autofac.Extras.Moq `8.0.1→9.0.0`, coverlet.collector `6.0.4→10.1.1`, EF.InMemory `10.0.2→10.0.16`, Microsoft.NET.Test.Sdk `17.14.0→18.13.0`, NUnit `4.3.2→5.1.0`, NUnit.Analyzers `4.7.0→4.16.0`, NUnit3TestAdapter `5.0.0→6.4.0`.
+- [x] Updated all top-level packages and resolved all NU1902/NU1903 vulnerability warnings without suppressing them.
+- **Verify:** `dotnet restore` clean; `dotnet list package --vulnerable` → no vulnerable packages; clean build 0 errors / 185 warnings; `dotnet test BlogSite.slnx` → 55 passed / 0 failed. Commit: see `git log --oneline --grep="chore(deps): update all NuGet"`.
 
 ---
 
